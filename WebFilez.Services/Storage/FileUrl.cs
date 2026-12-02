@@ -21,12 +21,7 @@ public static class FileUrl
         string prefix = raw.Replace('\\', Constants.PathSeparator).Trim(Constants.PathSeparator);
         string relative = VirtualKey(context.VirtualPath);
 
-        if (prefix.Length == 0)
-        {
-            return relative;
-        }
-
-        return relative.Length == 0 ? prefix : $"{prefix}/{relative}";
+        return prefix.Length == 0 ? relative : relative.Length == 0 ? prefix : $"{prefix}/{relative}";
     }
 
     /// <summary>The virtual path with no leading slash and an empty root.</summary>

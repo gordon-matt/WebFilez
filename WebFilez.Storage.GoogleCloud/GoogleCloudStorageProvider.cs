@@ -541,12 +541,9 @@ public sealed class GoogleCloudStorageProvider : IStorageProvider
     private static string Required(FileRoot root, string key)
     {
         string? value = Setting(root, key);
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            throw new StorageException($"The '{root.DisplayName}' root needs Settings.{key} for Google Cloud Storage.");
-        }
-
-        return value;
+        return string.IsNullOrWhiteSpace(value)
+            ? throw new StorageException($"The '{root.DisplayName}' root needs Settings.{key} for Google Cloud Storage.")
+            : value;
     }
 
     private static string? Setting(FileRoot root, string key) =>

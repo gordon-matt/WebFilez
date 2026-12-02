@@ -53,8 +53,8 @@ public sealed class FileSystemStorageProvider : IStorageProvider
         return Directory.Exists(location.NativePath)
             ? ValueTask.FromResult<StorageEntry?>(ToEntry(new DirectoryInfo(location.NativePath)))
             : File.Exists(location.NativePath)
-            ? ValueTask.FromResult<StorageEntry?>(ToEntry(new FileInfo(location.NativePath)))
-            : ValueTask.FromResult<StorageEntry?>(null);
+                ? ValueTask.FromResult<StorageEntry?>(ToEntry(new FileInfo(location.NativePath)))
+                : ValueTask.FromResult<StorageEntry?>(null);
     }
 
     /// <inheritdoc />

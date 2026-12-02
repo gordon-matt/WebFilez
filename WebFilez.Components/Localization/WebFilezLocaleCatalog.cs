@@ -125,7 +125,7 @@ public sealed class WebFilezLocaleCatalog : IWebFilezLocalizer
                     continue;
                 }
 
-                LocalizedString localized = localizer[WebFilezStrings.Prefix + key];
+                var localized = localizer[WebFilezStrings.Prefix + key];
                 if (!localized.ResourceNotFound && !string.IsNullOrEmpty(localized.Value))
                 {
                     replacements[key] = localized.Value;
@@ -275,14 +275,11 @@ public sealed class WebFilezLocaleCatalog : IWebFilezLocalizer
         }
     }
 
-    private void RebuildLanguages()
-    {
-        Languages = catalogs.Keys
+    private void RebuildLanguages() => Languages = catalogs.Keys
             .OrderBy(tag => tag.Equals("en", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
             .ThenBy(MenuName, StringComparer.CurrentCultureIgnoreCase)
             .Select(tag => new WebFilezLanguage(tag, MenuName(tag), MenuIsRightToLeft(tag)))
             .ToList();
-    }
 
     private string MenuName(string tag)
     {
@@ -352,7 +349,7 @@ public sealed class WebFilezLocaleCatalog : IWebFilezLocalizer
     {
         foreach (var catalog in chain)
         {
-            if (catalog.TryGetValue(RtlKey, out var flag) && flag.Length > 0)
+            if (catalog.TryGetValue(RtlKey, out string? flag) && flag.Length > 0)
             {
                 return flag;
             }
@@ -365,20 +362,11 @@ public sealed class WebFilezLocaleCatalog : IWebFilezLocalizer
     /// The name shown in the language menu. A catalog <c>@name</c> wins. Otherwise the culture's own name is used.
     /// Invariant globalization has no native names, so the shipped languages keep the names .NET would have shown.
     /// </summary>
-    internal static string LanguageName(string tag, CultureInfo? culture, string? catalogName)
-    {
-        if (!string.IsNullOrEmpty(catalogName))
-        {
-            return catalogName;
-        }
-
-        if (culture is not null && !string.Equals(culture.NativeName, culture.Name, StringComparison.Ordinal))
-        {
-            return culture.NativeName;
-        }
-
-        return ShippedNames.TryGetValue(tag, out var name) ? name : tag;
-    }
+    internal static string LanguageName(string tag, CultureInfo? culture, string? catalogName) => !string.IsNullOrEmpty(catalogName)
+            ? catalogName
+            : culture is not null && !string.Equals(culture.NativeName, culture.Name, StringComparison.Ordinal)
+            ? culture.NativeName
+            : ShippedNames.TryGetValue(tag, out string? name) ? name : tag;
 
     /// <summary>
     /// Whether a language lays out right to left. A catalog <c>@rtl</c> wins.

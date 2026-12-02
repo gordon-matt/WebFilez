@@ -207,9 +207,7 @@ public sealed partial class FileManager
 
     private IWebFilezLocalizer Locales => Services.GetService<IWebFilezLocalizer>() ?? WebFilezLocaleCatalog.Shared;
 
-    private WebFilezText text = WebFilezText.English;
-
-    private WebFilezText Text => text;
+    private WebFilezText Text { get; set; } = WebFilezText.English;
 
     private string? appliedLanguageParameter;
 
@@ -265,21 +263,12 @@ public sealed partial class FileManager
 
     private FileSystemItemDto? DetailItem => SelectedRows() is [var only] ? only.Item : null;
 
-    private IReadOnlySet<string> CutPaths
-    {
-        get
-        {
-            if (clipboard is not { IsCut: true } clip)
-            {
-                return EmptySet;
-            }
-
-            return Rows()
+    private IReadOnlySet<string> CutPaths => clipboard is not { IsCut: true } clip
+                ? EmptySet
+                : Rows()
                 .Where(row => row.RootId == clip.RootId && clip.Paths.Contains(row.Item.Path))
                 .Select(row => row.Key)
                 .ToHashSet(StringComparer.Ordinal);
-        }
-    }
 
     private static readonly HashSet<string> EmptySet = [];
 
@@ -311,7 +300,7 @@ public sealed partial class FileManager
         interop = new WebFilezInterop(JS);
         urls = new WebFilezUrls(Navigation, ApiAddress);
         viewMode = ParseView(View);
-        text = ResolveText(string.IsNullOrWhiteSpace(Language) ? CultureInfo.CurrentUICulture.Name : Language);
+        Text = ResolveText(string.IsNullOrWhiteSpace(Language) ? CultureInfo.CurrentUICulture.Name : Language);
         appliedLanguageParameter = string.IsNullOrWhiteSpace(Language) ? null : Language;
     }
 
@@ -387,15 +376,9 @@ public sealed partial class FileManager
         Services.GetService<FileScope>()?.Confine(IsConfined ? rootId : null, IsConfined ? Floor : null);
     }
 
-    private string? CurrentScopeToken()
-    {
-        if (!string.IsNullOrWhiteSpace(ScopeToken))
-        {
-            return ScopeToken;
-        }
-
-        return IsConfined ? Services.GetService<IFileScopeProtector>()?.Protect(rootId, Floor) : null;
-    }
+    private string? CurrentScopeToken() => !string.IsNullOrWhiteSpace(ScopeToken)
+            ? ScopeToken
+            : IsConfined ? Services.GetService<IFileScopeProtector>()?.Protect(rootId, Floor) : null;
 
     private bool IsWithinBase(string path) => VirtualPath.IsSameOrUnder(VirtualPath.Normalize(path), Floor);
 
@@ -416,7 +399,7 @@ public sealed partial class FileManager
 
             if (string.IsNullOrWhiteSpace(Language) && await interop.GetStoredAsync("lang") is { Length: > 0 } storedLanguage)
             {
-                text = ResolveText(storedLanguage);
+                Text = ResolveText(storedLanguage);
                 StateHasChanged();
             }
 
@@ -435,7 +418,7 @@ public sealed partial class FileManager
         }
 
         appliedLanguageParameter = Language;
-        text = ResolveText(Language);
+        Text = ResolveText(Language);
     }
 
     private WebFilezText ResolveText(string? tag) =>
@@ -448,11 +431,11 @@ public sealed partial class FileManager
 
     private async Task SetLanguageAsync(string tag)
     {
-        text = ResolveText(tag);
+        Text = ResolveText(tag);
         isLanguageOpen = false;
         if (string.IsNullOrWhiteSpace(Language))
         {
-            await interop.SetStoredAsync("lang", text.Language);
+            await interop.SetStoredAsync("lang", Text.Language);
         }
     }
 
@@ -534,7 +517,7 @@ public sealed partial class FileManager
         }
 
         await ApplyRememberedSortAsync();
-        (string RootId, string Path)? remembered = await ReadRememberedPlaceAsync();
+        var remembered = await ReadRememberedPlaceAsync();
         placeLoaded = true;
 
         if (remembered is { } place
@@ -564,7 +547,7 @@ public sealed partial class FileManager
             return;
         }
 
-        if (TryReadSort(stored, out ListingSortField field, out bool storedDescending))
+        if (TryReadSort(stored, out var field, out bool storedDescending))
         {
             sortBy = field;
             descending = storedDescending;
@@ -586,12 +569,7 @@ public sealed partial class FileManager
 
         string id = stored[..split];
         string? known = roots.FirstOrDefault(root => root.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.Id;
-        if (known is null)
-        {
-            return null;
-        }
-
-        return (known, VirtualPath.Normalize(stored[(split + 1)..]));
+        return known is null ? null : (known, VirtualPath.Normalize(stored[(split + 1)..]));
     }
 
     private async Task RememberPlaceAsync()
@@ -952,7 +930,7 @@ public sealed partial class FileManager
         }
 
         var next = new HashSet<string>(StringComparer.Ordinal);
-        foreach (ListingEntry row in Rows())
+        foreach (var row in Rows())
         {
             if ((!IsPicker || IsSelectable(row.Item)) && !selection.Contains(row.Key))
             {
@@ -1048,7 +1026,7 @@ public sealed partial class FileManager
         StateHasChanged();
         long bytes = selectionSize.Value;
 
-        foreach (ListingEntry folder in rows.Where(row => row.Item.IsDirectory))
+        foreach (var folder in rows.Where(row => row.Item.IsDirectory))
         {
             var size = await Service.GetDirectorySizeAsync(folder.RootId, folder.Item.Path);
             if (version != selectionSizeVersion)
@@ -1338,20 +1316,9 @@ public sealed partial class FileManager
     private static ListingViewMode ParseView(string? value) =>
         Enum.TryParse(value, ignoreCase: true, out ListingViewMode mode) ? mode : ListingViewMode.Tiles;
 
-    private List<ListingEntry> Rows()
-    {
-        if (ShowingSearch && searchResults is not null)
-        {
-            return searchResults.Hits.Select(hit => new ListingEntry(KeyFor(hit.RootId, hit.Path), hit.RootId, ToItem(hit), hit.Location)).ToList();
-        }
-
-        if (listing is null || rootId is null)
-        {
-            return [];
-        }
-
-        return listing.Items.Select(item => new ListingEntry(item.Path, rootId, item)).ToList();
-    }
+    private List<ListingEntry> Rows() => ShowingSearch && searchResults is not null
+            ? searchResults.Hits.Select(hit => new ListingEntry(KeyFor(hit.RootId, hit.Path), hit.RootId, ToItem(hit), hit.Location)).ToList()
+            : listing is null || rootId is null ? [] : listing.Items.Select(item => new ListingEntry(item.Path, rootId, item)).ToList();
 
     private string SelectionKey(string itemRoot, string path) => ShowingSearch ? KeyFor(itemRoot, path) : path;
 

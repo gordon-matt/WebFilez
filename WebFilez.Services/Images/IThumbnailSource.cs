@@ -1,5 +1,3 @@
-using WebFilez.Services.FileSystem;
-
 namespace WebFilez.Services.Images;
 
 /// <summary>

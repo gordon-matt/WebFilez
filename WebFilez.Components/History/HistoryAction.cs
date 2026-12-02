@@ -20,20 +20,9 @@ internal readonly record struct HistoryOutcome(bool Succeeded, string? Error, bo
     public static HistoryOutcome From(IResult result) =>
         result.IsSuccessStatus() ? Ok() : Fail(result.GetDisplayMessage());
 
-    public static HistoryOutcome FromBulk(Result<BulkOperationResultDto> result)
-    {
-        if (!result.IsSuccess)
-        {
-            return Fail(result.GetDisplayMessage());
-        }
-
-        if (result.Value.IsCompleteSuccess)
-        {
-            return Ok();
-        }
-
-        return Fail(result.Value.Results.FirstOrDefault(row => !row.Succeeded)?.Error);
-    }
+    public static HistoryOutcome FromBulk(Result<BulkOperationResultDto> result) => !result.IsSuccess
+            ? Fail(result.GetDisplayMessage())
+            : result.Value.IsCompleteSuccess ? Ok() : Fail(result.Value.Results.FirstOrDefault(row => !row.Succeeded)?.Error);
 }
 
 /// <summary>A file or folder that was created. Undo removes it only while it is still empty.</summary>
@@ -175,10 +164,7 @@ internal sealed class TransferAction(
 
             var item = items.FirstOrDefault(candidate =>
                 string.Equals(candidate.SourcePath, row.Path, StringComparison.OrdinalIgnoreCase));
-            if (item is not null)
-            {
-                item.ResultPath = row.ResultPath;
-            }
+            item?.ResultPath = row.ResultPath;
         }
 
         return HistoryOutcome.Ok();
@@ -193,12 +179,9 @@ internal sealed class TransferAction(
             .Select(item => item.ResultPath)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-        if (paths.Count == 0)
-        {
-            return HistoryOutcome.Ok();
-        }
-
-        return HistoryOutcome.FromBulk(await service.DeleteAsync(new DeleteRequest(destinationRootId, paths), cancellationToken));
+        return paths.Count == 0
+            ? HistoryOutcome.Ok()
+            : HistoryOutcome.FromBulk(await service.DeleteAsync(new DeleteRequest(destinationRootId, paths), cancellationToken));
     }
 
     private async Task<HistoryOutcome> MoveBackAsync(IFileManagerService service, CancellationToken cancellationToken)

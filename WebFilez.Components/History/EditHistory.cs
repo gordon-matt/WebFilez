@@ -11,6 +11,7 @@ internal sealed class EditHistory
     // Lists, so the undo history can drop its oldest action past the limit. Stack<T> only removes the newest one.
     // Redo stays within the limit on its own: it only receives actions taken off undo.
     private readonly List<HistoryAction> undo = [];
+
     private readonly List<HistoryAction> redo = [];
 
     public bool CanUndo => undo.Count > 0;

@@ -16,12 +16,9 @@ internal sealed class DataProtectionFileScopeProtector(IDataProtectionProvider p
     public string Protect(string? rootId, string basePath)
     {
         string normalized = VirtualPath.Normalize(basePath);
-        if (normalized == Constants.RootPath)
-        {
-            throw new ArgumentException("A scope token for the root itself does not confine anything.", nameof(basePath));
-        }
-
-        return protector.Protect((rootId ?? string.Empty) + Separator + normalized);
+        return normalized == Constants.RootPath
+            ? throw new ArgumentException("A scope token for the root itself does not confine anything.", nameof(basePath))
+            : protector.Protect((rootId ?? string.Empty) + Separator + normalized);
     }
 
     public bool TryUnprotect(string? token, out string? rootId, out string basePath)

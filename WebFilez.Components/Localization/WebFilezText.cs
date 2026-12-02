@@ -70,7 +70,7 @@ public sealed class WebFilezText
     {
         foreach (var catalog in chain)
         {
-            if (catalog.TryGetValue(key, out var value) && value.Length > 0)
+            if (catalog.TryGetValue(key, out string? value) && value.Length > 0)
             {
                 return value;
             }
@@ -121,7 +121,7 @@ public sealed class WebFilezText
     {
         foreach (var catalog in chain)
         {
-            if (catalog.TryGetValue(key, out var value) && value.Length > 0)
+            if (catalog.TryGetValue(key, out string? value) && value.Length > 0)
             {
                 return true;
             }
@@ -184,34 +184,14 @@ public sealed class WebFilezText
                 break;
 
             case "pl":
-                if (count == 1)
-                {
-                    yield return "One";
-                }
-                else if (count % 10 is >= 2 and <= 4 && count % 100 is not (>= 12 and <= 14))
-                {
-                    yield return "Few";
-                }
-                else
-                {
-                    yield return "Many";
-                }
+                yield return count == 1 ? "One" : count % 10 is >= 2 and <= 4 && count % 100 is not (>= 12 and <= 14) ? "Few" : "Many";
 
                 break;
 
             case "ru":
-                if (count % 10 == 1 && count % 100 != 11)
-                {
-                    yield return "One";
-                }
-                else if (count % 10 is >= 2 and <= 4 && count % 100 is not (>= 12 and <= 14))
-                {
-                    yield return "Few";
-                }
-                else
-                {
-                    yield return "Many";
-                }
+                yield return count % 10 == 1 && count % 100 != 11
+                    ? "One"
+                    : count % 10 is >= 2 and <= 4 && count % 100 is not (>= 12 and <= 14) ? "Few" : "Many";
 
                 break;
 

@@ -89,7 +89,7 @@ internal sealed class VideoThumbnailSource(ILogger<VideoThumbnailSource> logger)
 
     private static async Task CopyToTempAsync(ResolvedPath target, string path, CancellationToken cancellationToken)
     {
-        await using Stream input = await target.Storage.OpenReadAsync(target.Location, cancellationToken);
+        await using var input = await target.Storage.OpenReadAsync(target.Location, cancellationToken);
         await using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         await input.CopyToAsync(output, cancellationToken);
     }
@@ -100,15 +100,10 @@ internal sealed class VideoThumbnailSource(ILogger<VideoThumbnailSource> logger)
         await Gate.WaitAsync(cancellationToken);
         try
         {
-            TimeSpan at = await GetMidpointAsync(videoPath, cancellationToken);
+            var at = await GetMidpointAsync(videoPath, cancellationToken);
             bool captured = await TryCaptureAsync(videoPath, framePath, at, cancellationToken)
                 || (at > TimeSpan.Zero && await TryCaptureAsync(videoPath, framePath, TimeSpan.Zero, cancellationToken));
-            if (!captured)
-            {
-                return null;
-            }
-
-            return await File.ReadAllBytesAsync(framePath, cancellationToken);
+            return !captured ? null : await File.ReadAllBytesAsync(framePath, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -127,8 +122,8 @@ internal sealed class VideoThumbnailSource(ILogger<VideoThumbnailSource> logger)
 
     private static async Task<TimeSpan> GetMidpointAsync(string videoPath, CancellationToken cancellationToken)
     {
-        IMediaInfo media = await FFmpeg.GetMediaInfo(videoPath, cancellationToken);
-        TimeSpan duration = media.Duration;
+        var media = await FFmpeg.GetMediaInfo(videoPath, cancellationToken);
+        var duration = media.Duration;
         if (duration <= TimeSpan.Zero)
         {
             duration = media.VideoStreams.FirstOrDefault()?.Duration ?? TimeSpan.Zero;

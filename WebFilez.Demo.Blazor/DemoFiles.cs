@@ -104,9 +104,9 @@ public static class DemoFiles
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
-        var start = ParseHex(fromHex);
+        var (R, G, B) = ParseHex(fromHex);
         var end = ParseHex(toHex);
-        var bgra = new byte[width * height * 4];
+        byte[] bgra = new byte[width * height * 4];
 
         for (int y = 0; y < height; y++)
         {
@@ -114,9 +114,9 @@ public static class DemoFiles
             {
                 float t = ((x / (float)width) + (y / (float)height)) / 2;
                 int offset = ((y * width) + x) * 4;
-                bgra[offset] = (byte)(start.B + ((end.B - start.B) * t));
-                bgra[offset + 1] = (byte)(start.G + ((end.G - start.G) * t));
-                bgra[offset + 2] = (byte)(start.R + ((end.R - start.R) * t));
+                bgra[offset] = (byte)(B + ((end.B - B) * t));
+                bgra[offset + 1] = (byte)(G + ((end.G - G) * t));
+                bgra[offset + 2] = (byte)(R + ((end.R - R) * t));
                 bgra[offset + 3] = 255;
             }
         }
@@ -143,27 +143,13 @@ public static class DemoFiles
     {
         string extension = Path.GetExtension(path);
 
-        if (extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase))
-        {
-            return SKEncodedImageFormat.Jpeg;
-        }
-
-        if (extension.Equals(".webp", StringComparison.OrdinalIgnoreCase))
-        {
-            return SKEncodedImageFormat.Webp;
-        }
-
-        if (extension.Equals(".gif", StringComparison.OrdinalIgnoreCase))
-        {
-            return SKEncodedImageFormat.Gif;
-        }
-
-        if (extension.Equals(".bmp", StringComparison.OrdinalIgnoreCase))
-        {
-            return SKEncodedImageFormat.Bmp;
-        }
-
-        return SKEncodedImageFormat.Png;
+        return extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase)
+            ? SKEncodedImageFormat.Jpeg
+            : extension.Equals(".webp", StringComparison.OrdinalIgnoreCase)
+            ? SKEncodedImageFormat.Webp
+            : extension.Equals(".gif", StringComparison.OrdinalIgnoreCase)
+            ? SKEncodedImageFormat.Gif
+            : extension.Equals(".bmp", StringComparison.OrdinalIgnoreCase) ? SKEncodedImageFormat.Bmp : SKEncodedImageFormat.Png;
     }
 
     private static (byte R, byte G, byte B) ParseHex(string hex)

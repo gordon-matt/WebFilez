@@ -16,7 +16,7 @@ public class VideoThumbnailTests : ServiceTest
 
         var listing = (await Service.ListAsync(new ListingRequest("files"), Token)).ShouldSucceed();
 
-        FileSystemItemDto clip = Assert.Single(listing.Items, item => item.Name == "clip.mp4");
+        var clip = Assert.Single(listing.Items, item => item.Name == "clip.mp4");
         Assert.False(clip.HasThumbnail);
         Assert.Equal(ResultStatus.NotFound, (await Thumbnails.GetAsync("files", "/clip.mp4", cancellationToken: Token)).Status);
     }
@@ -57,8 +57,8 @@ public class ContributedVideoThumbnailTests : ServiceTest
 
         var thumbnail = (await Thumbnails.GetAsync("files", "/clip.mp4", 128, Token)).ShouldSucceed();
         Assert.Equal("image/webp", thumbnail.MimeType);
-        using SKData data = SKData.CreateCopy(thumbnail.Bytes);
-        using SKCodec codec = SKCodec.Create(data);
+        using var data = SKData.CreateCopy(thumbnail.Bytes);
+        using var codec = SKCodec.Create(data);
         Assert.NotNull(codec);
         Assert.Equal(SKEncodedImageFormat.Webp, codec.EncodedFormat);
         Assert.Equal(128, codec.Info.Width);
@@ -78,8 +78,8 @@ public class ContributedVideoThumbnailTests : ServiceTest
         {
             using var bitmap = new SKBitmap(new SKImageInfo(40, 20, SKColorType.Rgba8888, SKAlphaType.Opaque));
             bitmap.Erase(new SKColor(20, 80, 200));
-            using SKImage image = SKImage.FromBitmap(bitmap);
-            using SKData encoded = image.Encode(SKEncodedImageFormat.Png, 100) ?? throw new InvalidOperationException("Could not encode the test frame.");
+            using var image = SKImage.FromBitmap(bitmap);
+            using var encoded = image.Encode(SKEncodedImageFormat.Png, 100) ?? throw new InvalidOperationException("Could not encode the test frame.");
             return encoded.ToArray();
         }
     }

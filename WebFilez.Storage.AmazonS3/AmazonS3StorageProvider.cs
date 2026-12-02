@@ -85,7 +85,7 @@ public sealed class AmazonS3StorageProvider : IStorageProvider
         }
 
         string prefix = AmazonS3Paths.ListingPrefix(location.NativePath);
-        await foreach (var _ in ListKeysAsync(client, bucket, prefix, cancellationToken))
+        await foreach (string _ in ListKeysAsync(client, bucket, prefix, cancellationToken))
         {
             return DirectoryEntry(Path.GetFileName(location.NativePath.TrimEnd('/')), DateTime.UtcNow);
         }
@@ -365,7 +365,7 @@ public sealed class AmazonS3StorageProvider : IStorageProvider
             return false;
         }
 
-        await foreach (var _ in ListKeysAsync(client, bucket, AmazonS3Paths.ListingPrefix(nativePath), cancellationToken))
+        await foreach (string _ in ListKeysAsync(client, bucket, AmazonS3Paths.ListingPrefix(nativePath), cancellationToken))
         {
             return true;
         }
@@ -574,12 +574,9 @@ public sealed class AmazonS3StorageProvider : IStorageProvider
     private static string Required(FileRoot root, string key)
     {
         string? value = Setting(root, key);
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            throw new StorageException($"The '{root.DisplayName}' root needs Settings.{key} for Amazon S3.");
-        }
-
-        return value;
+        return string.IsNullOrWhiteSpace(value)
+            ? throw new StorageException($"The '{root.DisplayName}' root needs Settings.{key} for Amazon S3.")
+            : value;
     }
 
     private static string? Setting(FileRoot root, string key) =>

@@ -27,6 +27,7 @@ public sealed class PathResolver(
 {
     /// <summary>The folder this caller cannot leave. Empty unless a file manager set a base path.</summary>
     public FileScope Scope => scope;
+
     /// <summary>The root with this id, or <see langword="null"/> when the id is blank or unknown.</summary>
     /// <param name="rootId">The root id.</param>
     /// <param name="cancellationToken">Cancels the lookup.</param>
@@ -113,7 +114,7 @@ public sealed class PathResolver(
             return FilePermission.None;
         }
 
-        FilePermission ruled = PathAccess.Clamp(root, virtualPath);
+        var ruled = PathAccess.Clamp(root, virtualPath);
         return await accessPolicy.GetPermissionsAsync(root, virtualPath, cancellationToken) & ruled;
     }
 

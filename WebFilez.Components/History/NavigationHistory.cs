@@ -7,6 +7,7 @@ internal sealed class NavigationHistory
 
     // Lists, so a history past the limit can drop its oldest entry. Stack<T> only removes the newest one.
     private readonly List<BrowsePlace> back = [];
+
     private readonly List<BrowsePlace> forward = [];
     private BrowsePlace? current;
 

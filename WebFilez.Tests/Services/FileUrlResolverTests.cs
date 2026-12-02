@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using WebFilez.Services.Storage;
@@ -305,10 +304,7 @@ public class FileUrlResolverTests
         await using var provider = new ServiceCollection()
             .AddLogging()
             .AddSingleton<IFileUrlResolver, HostResolver>()
-            .AddWebFilezServices(configure: options =>
-            {
-                options.Roots.Add(new FileRoot { Id = "files", Name = "Files", Path = folder.Path, PublicUrl = "/media" });
-            })
+            .AddWebFilezServices(configure: options => options.Roots.Add(new FileRoot { Id = "files", Name = "Files", Path = folder.Path, PublicUrl = "/media" }))
             .BuildServiceProvider(validateScopes: true);
 
         await using var scope = provider.CreateAsyncScope();

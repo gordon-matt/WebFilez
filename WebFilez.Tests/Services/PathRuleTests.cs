@@ -4,15 +4,12 @@ namespace WebFilez.Tests.Services;
 
 public class PathRuleTests : ServiceTest
 {
-    protected override void Configure(WebFilezOptions options)
-    {
-        options.Roots[0].Rules =
+    protected override void Configure(WebFilezOptions options) => options.Roots[0].Rules =
         [
             new() { Path = "/secret", Read = false, Write = false, Locked = true },
             new() { Path = "/locked.txt", Write = false, Locked = true },
             new() { Path = "/Parent/Children", Write = false, Locked = true },
         ];
-    }
 
     [Fact]
     public async Task HiddenFolder_IsNotListedOrOpened()

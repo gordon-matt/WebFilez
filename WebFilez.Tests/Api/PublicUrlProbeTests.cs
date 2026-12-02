@@ -158,7 +158,7 @@ public class PublicUrlProbeTests
             }
 
             state.Methods.Enqueue(request.Method);
-            HttpStatusCode status = request.Method == HttpMethod.Head ? state.HeadStatus : state.GetStatus;
+            var status = request.Method == HttpMethod.Head ? state.HeadStatus : state.GetStatus;
             return Task.FromResult(new HttpResponseMessage(status));
         }
     }

@@ -58,7 +58,7 @@ internal static class FfmpegBootstrap
 
         try
         {
-            FfmpegLocation? resolved = Resolve(options);
+            var resolved = Resolve(options);
             if (resolved is not null)
             {
                 Use(resolved);
@@ -119,7 +119,7 @@ internal static class FfmpegBootstrap
                 continue;
             }
 
-            FfmpegLocation? found = Probe(candidate, options.RequireFfprobe);
+            var found = Probe(candidate, options.RequireFfprobe);
             if (found is not null)
             {
                 return found;
@@ -242,7 +242,7 @@ internal static class FfmpegBootstrap
 
         static void Mark(string path)
         {
-            UnixFileMode mode = File.GetUnixFileMode(path);
+            var mode = File.GetUnixFileMode(path);
             File.SetUnixFileMode(path, mode | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute);
         }
     }

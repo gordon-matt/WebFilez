@@ -1,4 +1,3 @@
-using WebFilez;
 using WebFilez.Services;
 using WebFilez.Services.Storage;
 
@@ -18,12 +17,9 @@ public sealed class AzureBlobPublicUrl : IStoragePublicUrl
     {
         string? endpoint = Endpoint(context.Root);
         string? container = Setting(context.Root, AzureBlobPaths.ContainerKey);
-        if (endpoint is null || container is null)
-        {
-            return null;
-        }
-
-        return FileUrl.Combine(
+        return endpoint is null || container is null
+            ? null
+            : FileUrl.Combine(
             $"{endpoint}/{Uri.EscapeDataString(container)}",
             FileUrl.ObjectKey(context),
             context.IsDirectory);

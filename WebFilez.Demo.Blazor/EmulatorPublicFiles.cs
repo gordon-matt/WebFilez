@@ -26,20 +26,14 @@ public static class EmulatorPublicFiles
     /// The object name is one path segment, so slashes inside it are encoded. <c>alt=media</c>
     /// is what makes fake-gcs-server return the bytes.
     /// </summary>
-    private static Uri? GoogleDownload(string bucket, string? objectName)
-    {
-        if (Unsafe(bucket) || string.IsNullOrEmpty(objectName))
-        {
-            return null;
-        }
-
-        return new Uri(
+    private static Uri? GoogleDownload(string bucket, string? objectName) => Unsafe(bucket) || string.IsNullOrEmpty(objectName)
+            ? null
+            : new Uri(
             "http://127.0.0.1:4443/download/storage/v1/b/" +
             Uri.EscapeDataString(bucket) +
             "/o/" +
             Uri.EscapeDataString(objectName) +
             "?alt=media");
-    }
 
     private static Uri? Upstream(string emulator, string? path)
     {

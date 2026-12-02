@@ -1,4 +1,3 @@
-using WebFilez;
 using WebFilez.Services;
 using WebFilez.Services.Storage;
 
@@ -18,12 +17,9 @@ public sealed class AzureFilePublicUrl : IStoragePublicUrl
     {
         string? endpoint = Endpoint(context.Root);
         string? share = Setting(context.Root, AzureFilePaths.ShareKey);
-        if (endpoint is null || share is null)
-        {
-            return null;
-        }
-
-        return FileUrl.Combine(
+        return endpoint is null || share is null
+            ? null
+            : FileUrl.Combine(
             $"{endpoint}/{Uri.EscapeDataString(share)}",
             FileUrl.ObjectKey(context),
             context.IsDirectory);

@@ -221,17 +221,14 @@ public sealed class MemoryFileIndex : IFileIndex
     private FileIndexEntry? UpdateExisting(FileActivity activity)
     {
         string path = VirtualPath.Normalize(activity.Path);
-        if (buckets.TryGetValue(activity.RootId, out var bucket)
-            && bucket.Entries.TryGetValue(path, out var existing))
-        {
-            return existing with
+        return buckets.TryGetValue(activity.RootId, out var bucket)
+            && bucket.Entries.TryGetValue(path, out var existing)
+            ? (existing with
             {
                 SizeBytes = activity.SizeBytes ?? existing.SizeBytes,
                 ModifiedAt = DateTime.UtcNow,
-            };
-        }
-
-        return null;
+            })
+            : null;
     }
 
     private void RemoveTree(string rootId, string path)
@@ -345,24 +342,11 @@ public sealed class MemoryFileIndex : IFileIndex
         return to == Constants.RootPath ? suffix : to + suffix;
     }
 
-    private static bool MatchesText(FileIndexEntry entry, string text)
-    {
-        if (entry.Name.Contains(text, StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        if (entry.Extension is { Length: > 1 } extension
+    private static bool MatchesText(FileIndexEntry entry, string text) => entry.Name.Contains(text, StringComparison.OrdinalIgnoreCase) || (entry.Extension is { Length: > 1 } extension
             && (extension.Contains(text, StringComparison.OrdinalIgnoreCase)
-                || extension.TrimStart('.').Equals(text.TrimStart('.'), StringComparison.OrdinalIgnoreCase)))
-        {
-            return true;
-        }
-
-        return entry.Kind != FileKind.Other
+                || extension.TrimStart('.').Equals(text.TrimStart('.'), StringComparison.OrdinalIgnoreCase))) || (entry.Kind != FileKind.Other
             && entry.Kind != FileKind.Folder
-            && entry.Kind.ToString().Equals(text, StringComparison.OrdinalIgnoreCase);
-    }
+            && entry.Kind.ToString().Equals(text, StringComparison.OrdinalIgnoreCase));
 
     private static IEnumerable<string> AffectedRoots(FileActivity activity)
     {

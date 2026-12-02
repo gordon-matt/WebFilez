@@ -43,10 +43,10 @@ public class ImageProcessingTests : ServiceTest
         var thumbnail = (await Thumbnails.GetAsync("files", "/wide.png", 128, Token)).ShouldSucceed();
 
         Assert.Equal("image/webp", thumbnail.MimeType);
-        var size = Identify(thumbnail.Bytes);
-        Assert.Equal(SKEncodedImageFormat.Webp, size.Format);
-        Assert.Equal(128, size.Width);
-        Assert.Equal(64, size.Height);
+        var (Width, Height, Format) = Identify(thumbnail.Bytes);
+        Assert.Equal(SKEncodedImageFormat.Webp, Format);
+        Assert.Equal(128, Width);
+        Assert.Equal(64, Height);
     }
 
     [Fact]

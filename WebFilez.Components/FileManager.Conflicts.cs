@@ -18,7 +18,7 @@ public sealed partial class FileManager
         var decisions = new Dictionary<string, NameConflictChoice>(StringComparer.OrdinalIgnoreCase);
         if (collisions.Count == 0 || nameConflicts is null)
         {
-            foreach (NameCollision collision in collisions)
+            foreach (var collision in collisions)
             {
                 decisions[collision.Key] = NameConflictChoice.Skip;
             }
@@ -29,7 +29,7 @@ public sealed partial class FileManager
         NameConflictChoice? rest = null;
         for (int i = 0; i < collisions.Count; i++)
         {
-            NameCollision collision = collisions[i];
+            var collision = collisions[i];
             if (rest is { } chosen)
             {
                 decisions[collision.Key] = chosen == NameConflictChoice.Replace && !collision.AllowReplace
@@ -38,7 +38,7 @@ public sealed partial class FileManager
                 continue;
             }
 
-            NameConflictAnswer answer = await nameConflicts.ShowAsync(collision.Name, collisions.Count - i - 1, collision.AllowReplace);
+            var answer = await nameConflicts.ShowAsync(collision.Name, collisions.Count - i - 1, collision.AllowReplace);
             if (answer.Choice == NameConflictChoice.Cancel)
             {
                 for (int j = i; j < collisions.Count; j++)
@@ -86,13 +86,14 @@ public sealed partial class FileManager
         var decisions = await DecideConflictsAsync(collisions);
         var replace = new List<string>();
         var rename = new List<string>();
-        foreach (NameCollision collision in collisions)
+        foreach (var collision in collisions)
         {
             switch (decisions.GetValueOrDefault(collision.Key, NameConflictChoice.Skip))
             {
                 case NameConflictChoice.Replace:
                     replace.Add(collision.Key);
                     break;
+
                 case NameConflictChoice.Rename:
                     rename.Add(collision.Key);
                     break;
@@ -147,12 +148,9 @@ public sealed partial class FileManager
             RenameOnConflict = renameOnConflict,
         });
 
-        if (!result.IsSuccess)
-        {
-            return paths.Select(path => new FileOperationResultDto(path, false, result.GetDisplayMessage())).ToList();
-        }
-
-        return [.. result.Value.Results];
+        return !result.IsSuccess
+            ? paths.Select(path => new FileOperationResultDto(path, false, result.GetDisplayMessage())).ToList()
+            : [.. result.Value.Results];
     }
 
     private async Task<Dictionary<string, bool>?> DestinationNamesAsync(TransferRequest request)
@@ -187,7 +185,7 @@ public sealed partial class FileManager
         var tops = new List<string>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (DroppedFile file in files)
+        foreach (var file in files)
         {
             string top = TopSegment(file);
             if (seen.Add(top) && existing.ContainsKey(top))
@@ -229,7 +227,7 @@ public sealed partial class FileManager
         }
 
         var plans = new List<UploadInstruction>(files.Length);
-        foreach (DroppedFile file in files)
+        foreach (var file in files)
         {
             string key = file.RelativePath ?? file.Name;
             string top = TopSegment(file);
@@ -244,9 +242,11 @@ public sealed partial class FileManager
                 case NameConflictChoice.Replace:
                     plans.Add(new UploadInstruction(key, "replace", null));
                     break;
+
                 case NameConflictChoice.Rename when renamed.TryGetValue(top, out string? neu):
                     plans.Add(new UploadInstruction(key, key.Contains('/') ? "upload" : "rename", RewriteTop(key, neu)));
                     break;
+
                 default:
                     plans.Add(new UploadInstruction(key, "skip", null));
                     break;
@@ -259,7 +259,7 @@ public sealed partial class FileManager
     private static Dictionary<string, bool> NamesOf(IEnumerable<FileSystemItemDto> items)
     {
         var names = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-        foreach (FileSystemItemDto item in items)
+        foreach (var item in items)
         {
             names.TryAdd(item.Name, item.IsDirectory);
         }

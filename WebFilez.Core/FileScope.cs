@@ -54,20 +54,7 @@ public sealed class FileScope
     }
 
     /// <summary>True when <paramref name="virtualPath"/> may be used in <paramref name="rootId"/>.</summary>
-    public bool Allows(string rootId, string virtualPath)
-    {
-        if (BasePath is null)
-        {
-            return true;
-        }
-
-        if (RootId is not null && !rootId.Equals(RootId, StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        return VirtualPath.IsSameOrUnder(VirtualPath.Normalize(virtualPath), BasePath);
-    }
+    public bool Allows(string rootId, string virtualPath) => BasePath is null || ((RootId is null || rootId.Equals(RootId, StringComparison.OrdinalIgnoreCase)) && VirtualPath.IsSameOrUnder(VirtualPath.Normalize(virtualPath), BasePath));
 }
 
 /// <summary>

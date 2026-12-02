@@ -11,7 +11,7 @@ internal sealed class ThumbnailSupport(IEnumerable<IThumbnailSource> sources)
 
     public IThumbnailSource? Find(string fileName)
     {
-        foreach (IThumbnailSource source in sources)
+        foreach (var source in sources)
         {
             if (source.Supports(fileName))
             {

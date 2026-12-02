@@ -1,6 +1,5 @@
 using System.IO.Compression;
 using Microsoft.Extensions.Options;
-using WebFilez.Services.Images;
 using WebFilez.Services.Search;
 using WebFilez.Services.Storage;
 

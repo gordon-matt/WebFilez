@@ -26,7 +26,7 @@ public sealed class PathAccessRule
     /// <summary>The root's permissions with this rule's restrictions removed.</summary>
     public FilePermission Clamp(FilePermission ceiling)
     {
-        FilePermission allowed = ceiling;
+        var allowed = ceiling;
 
         if (!Read)
         {
@@ -65,7 +65,7 @@ public static class PathAccess
         PathAccessRule? match = null;
         int matchLength = -1;
 
-        foreach (PathAccessRule rule in root.Rules)
+        foreach (var rule in root.Rules)
         {
             string rulePath = VirtualPath.Normalize(rule.Path);
             if (!VirtualPath.IsSameOrUnder(path, rulePath) || rulePath.Length <= matchLength)

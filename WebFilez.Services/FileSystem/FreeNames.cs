@@ -38,13 +38,5 @@ internal static class FreeNames
         FileRoot root,
         string directoryPath,
         string name,
-        CancellationToken cancellationToken)
-    {
-        if (!storage.TryMap(root, VirtualPath.Combine(directoryPath, name), out var location))
-        {
-            return false;
-        }
-
-        return await storage.GetAsync(location, cancellationToken) is null;
-    }
+        CancellationToken cancellationToken) => storage.TryMap(root, VirtualPath.Combine(directoryPath, name), out var location) && await storage.GetAsync(location, cancellationToken) is null;
 }

@@ -61,29 +61,18 @@ public sealed partial class FileManager
         }
     }
 
-    private Task ToggleSelectedFavoriteAsync()
-    {
-        if (SelectedRows() is not [var only] || !only.Item.IsDirectory)
-        {
-            return Task.CompletedTask;
-        }
-
-        return ToggleFavoriteAsync(only.RootId, only.Item.Path, only.Item.Name);
-    }
+    private Task ToggleSelectedFavoriteAsync() => SelectedRows() is not [var only] || !only.Item.IsDirectory
+            ? Task.CompletedTask
+            : ToggleFavoriteAsync(only.RootId, only.Item.Path, only.Item.Name);
 
     private Task ToggleCurrentFavoriteAsync() =>
         rootId is null ? Task.CompletedTask : ToggleFavoriteAsync(rootId, CurrentPath, PlaceName(rootId, CurrentPath));
 
     private async Task ToggleFavoriteAsync(string itemRoot, string path, string name)
     {
-        if (IsFavorite(itemRoot, path))
-        {
-            favorites = PlaceBook.Remove(favorites, itemRoot, path);
-        }
-        else
-        {
-            favorites = PlaceBook.Add(favorites, new SavedPlace(itemRoot, path, name));
-        }
+        favorites = IsFavorite(itemRoot, path)
+            ? PlaceBook.Remove(favorites, itemRoot, path)
+            : PlaceBook.Add(favorites, new SavedPlace(itemRoot, path, name));
 
         if (placesLoaded)
         {
@@ -117,32 +106,13 @@ public sealed partial class FileManager
 
     private bool IsFavorite(string itemRoot, string path) => PlaceBook.Contains(favorites, itemRoot, path);
 
-    private bool IsVisiblePlace(SavedPlace place)
-    {
-        if (!roots.Any(root => string.Equals(root.Id, place.RootId, StringComparison.OrdinalIgnoreCase)))
-        {
-            return false;
-        }
+    private bool IsVisiblePlace(SavedPlace place) => roots.Any(root => string.Equals(root.Id, place.RootId, StringComparison.OrdinalIgnoreCase)) && (!IsConfined || (string.Equals(place.RootId, rootId, StringComparison.OrdinalIgnoreCase)
+            && VirtualPath.IsSameOrUnder(place.Path, Floor)));
 
-        if (!IsConfined)
-        {
-            return true;
-        }
-
-        return string.Equals(place.RootId, rootId, StringComparison.OrdinalIgnoreCase)
-            && VirtualPath.IsSameOrUnder(place.Path, Floor);
-    }
-
-    private string PlaceName(string itemRoot, string path)
-    {
-        if (string.Equals(path, Constants.RootPath, StringComparison.OrdinalIgnoreCase))
-        {
-            return roots.FirstOrDefault(root => string.Equals(root.Id, itemRoot, StringComparison.OrdinalIgnoreCase))?.Name
-                ?? itemRoot;
-        }
-
-        return VirtualPath.GetName(path);
-    }
+    private string PlaceName(string itemRoot, string path) => string.Equals(path, Constants.RootPath, StringComparison.OrdinalIgnoreCase)
+            ? roots.FirstOrDefault(root => string.Equals(root.Id, itemRoot, StringComparison.OrdinalIgnoreCase))?.Name
+                ?? itemRoot
+            : VirtualPath.GetName(path);
 
     private async Task SavePlacesAsync(string key, IReadOnlyList<SavedPlace> places) =>
         await interop.SetStoredAsync(

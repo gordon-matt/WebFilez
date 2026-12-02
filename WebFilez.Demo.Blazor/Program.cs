@@ -1,17 +1,17 @@
 using System.Globalization;
-using Microsoft.AspNetCore.Localization;
 using LogVue;
 using LogVue.Data.Sqlite;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.FileProviders;
 using Serilog;
 using WebFilez;
 using WebFilez.Demo;
 using WebFilez.Demo.Blazor;
 using WebFilez.Demo.Blazor.Components;
+using WebFilez.Plugins.Video;
 using WebFilez.Storage.AmazonS3;
 using WebFilez.Storage.AzureBlob;
 using WebFilez.Storage.AzureFiles;
-using WebFilez.Plugins.Video;
 using WebFilez.Storage.GoogleCloud;
 
 const string EmbedCorsPolicy = "WebFilezEmbeds";
@@ -118,10 +118,12 @@ app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 app.Run();
 
-static string LocalReturn(string? returnUrl) =>
-    string.IsNullOrEmpty(returnUrl) ||
+static string LocalReturn(string? returnUrl)
+{
+    return string.IsNullOrEmpty(returnUrl) ||
     !returnUrl.StartsWith('/') ||
     returnUrl.StartsWith("//", StringComparison.Ordinal) ||
     returnUrl.Contains('\\', StringComparison.Ordinal)
         ? "/"
         : returnUrl;
+}

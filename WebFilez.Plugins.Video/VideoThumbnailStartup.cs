@@ -15,7 +15,7 @@ internal sealed class VideoThumbnailStartup(
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        VideoThumbnailOptions settings = options.Value;
+        var settings = options.Value;
         string? downloadDirectory = settings.DownloadDirectory;
         if (settings.DownloadIfMissing && string.IsNullOrWhiteSpace(downloadDirectory))
         {

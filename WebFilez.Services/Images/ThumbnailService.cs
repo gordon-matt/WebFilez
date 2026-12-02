@@ -129,29 +129,20 @@ public sealed class ThumbnailService(
         // WebP from Skia is pixels only, so GPS in the original EXIF does not survive into the thumbnail.
         byte[] source = await ImageProcessor.ReadAllAsync(content, cancellationToken);
 
-        if (ImageProcessor.TryIdentify(source) is not (int width, int height))
-        {
-            throw new InvalidOperationException("The file is not a decodable image.");
-        }
-
-        if ((long)width * height > ImageResizer.MaxPixels)
-        {
-            throw new InvalidOperationException($"{width}x{height} exceeds the decode limit.");
-        }
-
-        return source;
+        return ImageProcessor.TryIdentify(source) is not (int width, int height)
+            ? throw new InvalidOperationException("The file is not a decodable image.")
+            : (long)width * height > ImageResizer.MaxPixels
+            ? throw new InvalidOperationException($"{width}x{height} exceeds the decode limit.")
+            : source;
     }
 
     private async Task<byte[]> ReadContributedFrameAsync(ResolvedPath target, string fileName, CancellationToken cancellationToken)
     {
-        IThumbnailSource? source = thumbnails.Find(fileName);
+        var source = thumbnails.Find(fileName);
         byte[]? frame = source is null ? null : await source.TryReadImageAsync(target, cancellationToken);
-        if (frame is null || frame.Length == 0 || ImageProcessor.TryIdentify(frame) is null)
-        {
-            throw new InvalidOperationException("No thumbnail could be produced.");
-        }
-
-        return frame;
+        return frame is null || frame.Length == 0 || ImageProcessor.TryIdentify(frame) is null
+            ? throw new InvalidOperationException("No thumbnail could be produced.")
+            : frame;
     }
 
     private async Task WriteCacheAsync(string cachePath, byte[] bytes, CancellationToken cancellationToken)

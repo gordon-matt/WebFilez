@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using WebFilez.Services.Images;
 using WebFilez.Services.Storage;
 
 namespace WebFilez.Services.FileSystem;
