@@ -1,12 +1,12 @@
 @if (Uploads.Count > 0)
 {
-    <div class="wf-upload-tray" role="region" aria-label="@Text["upload.region"]">
+    <div class="wf-upload-tray" role="region" aria-label="@Text["Upload.Region"]">
         <div class="wf-upload-header">
             <strong>@Summary</strong>
             <span class="wf-spacer"></span>
             @if (Uploads.All(u => u.IsComplete))
             {
-                <button type="button" class="wf-icon-button" aria-label="@Text["upload.dismiss"]" @onclick="OnDismiss">
+                <button type="button" class="wf-icon-button" aria-label="@Text["Upload.Dismiss"]" @onclick="OnDismiss">
                     <Icon Name="x" />
                 </button>
             }
@@ -28,7 +28,7 @@
                         else
                         {
                             <span class="wf-muted wf-small">@upload.Percent%</span>
-                            <button type="button" class="wf-icon-button wf-icon-button-small" aria-label="@Text.Format("upload.cancel", upload.FileName)"
+                            <button type="button" class="wf-icon-button wf-icon-button-small" aria-label="@Text.Format("Upload.Cancel", upload.FileName)"
                                     @onclick="() => OnCancel.InvokeAsync(upload.Id)">
                                 <Icon Name="x" />
                             </button>
@@ -74,8 +74,8 @@
             int failed = Uploads.Count(u => u.Error is not null);
 
             return pending > 0
-                ? Text.Plural("upload.uploading", pending)
-                : failed > 0 ? Text.Plural("upload.failed", failed) : Text["upload.complete"];
+                ? Text.Plural("Upload.Uploading", pending)
+                : failed > 0 ? Text.Plural("Upload.Failed", failed) : Text["Upload.Complete"];
         }
     }
 

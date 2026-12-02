@@ -1,6 +1,6 @@
 @* The navigation pane: every root, with folders loaded one level at a time as they open. *@
 
-<nav class="wf-tree" aria-label="@Text["tree.folders"]">
+<nav class="wf-tree" aria-label="@Text["Tree.Folders"]">
     @if (StartPath == Constants.RootPath)
     {
         @foreach (var root in Roots)
@@ -109,7 +109,7 @@
              @oncontextmenu:stopPropagation="true">
             @if (hasChildren)
             {
-                <button type="button" class="wf-tree-toggle" aria-label="@((isOpen ? Text.Format("tree.collapse", name) : Text.Format("tree.expand", name)))"
+                <button type="button" class="wf-tree-toggle" aria-label="@((isOpen ? Text.Format("Tree.Collapse", name) : Text.Format("Tree.Expand", name)))"
                         aria-expanded="@(isOpen ? "true" : "false")" @onclick="() => ToggleAsync(rootId, path)">
                     <Icon Name="@(isOpen ? "chevron-down" : "chevron-right")" />
                 </button>

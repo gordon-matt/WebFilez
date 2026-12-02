@@ -1,9 +1,9 @@
 @inject NavigationManager Navigation
-<aside class="wf-info" aria-label="@Text["info.details"]">
+<aside class="wf-info" aria-label="@Text["Info.Details"]">
     <div class="wf-info-header">
-        <strong>@Text["info.details"]</strong>
+        <strong>@Text["Info.Details"]</strong>
         <span class="wf-spacer"></span>
-        <button type="button" class="wf-icon-button" aria-label="@Text["info.close"]" @onclick="OnClose">
+        <button type="button" class="wf-icon-button" aria-label="@Text["Info.Close"]" @onclick="OnClose">
             <Icon Name="x" />
         </button>
     </div>
@@ -12,25 +12,25 @@
     {
         <div class="wf-info-body">
             <div class="wf-info-preview"><Icon Name="copy" Class="wf-info-icon" /></div>
-            <p class="wf-info-name">@Text.Format("info.selected", Text.Plural("count.items", SelectionCount))</p>
+            <p class="wf-info-name">@Text.Format("Info.Selected", Text.Plural("Count.Items", SelectionCount))</p>
             <dl class="wf-info-list">
-                <dt>@Text["info.totalSize"]</dt>
+                <dt>@Text["Info.TotalSize"]</dt>
                 <dd>
                     @if (SelectionSize is long size)
                     {
                         @Format.Size(size)
                         @if (SelectionSizePending)
                         {
-                            <span class="wf-muted"> · @Text["info.calculating"]</span>
+                            <span class="wf-muted"> · @Text["Info.Calculating"]</span>
                         }
                         else if (SelectionIncludesFolders)
                         {
-                            <span class="wf-muted"> · @Text.Plural("count.files", SelectionFileCount)</span>
+                            <span class="wf-muted"> · @Text.Plural("Count.Files", SelectionFileCount)</span>
                         }
                     }
                     else
                     {
-                        <span class="wf-muted">@Text["info.calculating"]</span>
+                        <span class="wf-muted">@Text["Info.Calculating"]</span>
                     }
                 </dd>
             </dl>
@@ -38,11 +38,11 @@
     }
     else if (Detail is null && SelectionCount == 0)
     {
-        <div class="wf-info-body wf-muted">@Text["info.none"]</div>
+        <div class="wf-info-body wf-muted">@Text["Info.None"]</div>
     }
     else if (Detail is null)
     {
-        <div class="wf-info-body wf-muted">@Text["info.loading"]</div>
+        <div class="wf-info-body wf-muted">@Text["Info.Loading"]</div>
     }
     else
     {
@@ -60,10 +60,10 @@
             <p class="wf-info-name" title="@Detail.Name">@Detail.Name</p>
 
             <dl class="wf-info-list">
-                <dt>@Text["info.type"]</dt>
-                <dd>@(Detail.IsDirectory ? Text["listing.folder"] : Detail.MimeType)</dd>
+                <dt>@Text["Info.Type"]</dt>
+                <dd>@(Detail.IsDirectory ? Text["Listing.Folder"] : Detail.MimeType)</dd>
 
-                <dt>@Text["info.size"]</dt>
+                <dt>@Text["Info.Size"]</dt>
                 <dd>
                     @if (!Detail.IsDirectory)
                     {
@@ -72,43 +72,43 @@
                     else if (size is not null)
                     {
                         @Format.Size(size.SizeBytes)
-                        <span class="wf-muted"> · @Text.Plural("count.files", size.FileCount)</span>
+                        <span class="wf-muted"> · @Text.Plural("Count.Files", size.FileCount)</span>
                     }
                     else
                     {
                         <button type="button" class="wf-link-button" disabled="@isCalculating" @onclick="CalculateSizeAsync">
-                            @(isCalculating ? Text["info.calculating"] : Text["info.calculate"])
+                            @(isCalculating ? Text["Info.Calculating"] : Text["Info.Calculate"])
                         </button>
                     }
                 </dd>
 
                 @if (Detail.Width is int width && Detail.Height is int height)
                 {
-                    <dt>@Text["info.dimensions"]</dt>
+                    <dt>@Text["Info.Dimensions"]</dt>
                     <dd>@width × @height px</dd>
                 }
 
-                <dt>@Text["info.modified"]</dt>
+                <dt>@Text["Info.Modified"]</dt>
                 <dd>@Format.Full(Detail.ModifiedAt)</dd>
 
-                <dt>@Text["info.created"]</dt>
+                <dt>@Text["Info.Created"]</dt>
                 <dd>@Format.Full(Detail.CreatedAt)</dd>
 
-                <dt>@Text["info.location"]</dt>
+                <dt>@Text["Info.Location"]</dt>
                 <dd class="wf-break">@Detail.Path</dd>
 
                 @if (Detail.PublicUrl is not null)
                 {
-                    <dt>@Text["info.publicUrl"]</dt>
+                    <dt>@Text["Info.PublicUrl"]</dt>
                     <dd class="wf-row">
                         <a class="wf-break" href="@Urls.Public(Detail.PublicUrl)" target="_blank" rel="noopener">@Detail.PublicUrl</a>
-                        <button type="button" class="wf-icon-button wf-icon-button-small" title="@Text["info.copyUrl"]" @onclick="CopyUrlAsync">
+                        <button type="button" class="wf-icon-button wf-icon-button-small" title="@Text["Info.CopyUrl"]" @onclick="CopyUrlAsync">
                             <Icon Name="copy" />
                         </button>
                     </dd>
                 }
 
-                <dt>@Text["info.access"]</dt>
+                <dt>@Text["Info.Access"]</dt>
                 <dd>@DescribePermissions(Detail.Permissions)</dd>
             </dl>
         </div>
@@ -213,7 +213,7 @@
     {
         if (Detail?.PublicUrl is { } url && await Interop.CopyTextAsync(new Uri(new Uri(Navigation.BaseUri), Urls.Public(url)).ToString()))
         {
-            Toasts?.Success(Text["toast.copiedUrl"]);
+            Toasts?.Success(Text["Toast.CopiedUrl"]);
         }
     }
 
@@ -221,14 +221,14 @@
     {
         if (permissions.Has(FilePermission.Full))
         {
-            return Text["info.full"];
+            return Text["Info.Full"];
         }
 
         if (permissions.Has(FilePermission.Contributor))
         {
-            return Text["info.contributor"];
+            return Text["Info.Contributor"];
         }
 
-        return permissions.Has(FilePermission.ReadOnly) ? Text["info.readOnly"] : Text["info.limited"];
+        return permissions.Has(FilePermission.ReadOnly) ? Text["Info.ReadOnly"] : Text["Info.Limited"];
     }
 }

@@ -20,6 +20,7 @@
 <dialog id="picker" class="demo-dialog">
     <component type="typeof(FileManager)" render-mode="Server"
                param-Root="@("media")"
+               param-Language="@System.Globalization.CultureInfo.CurrentUICulture.Name"
                param-SelectionMode="@Constants.SelectionModes.Single"
                param-Accept="@("image/*")"
                param-SelectLabel="@("Use image")"

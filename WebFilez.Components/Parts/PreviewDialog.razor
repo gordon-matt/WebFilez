@@ -7,16 +7,16 @@
             <span class="wf-preview-title" title="@Current.Name">@Current.Name</span>
             @if (Items.Count > 1 && Index >= 0)
             {
-                <span class="wf-muted wf-small">@Text.Format("preview.of", Index + 1, Items.Count)</span>
+                <span class="wf-muted wf-small">@Text.Format("Preview.Of", Index + 1, Items.Count)</span>
             }
             <span class="wf-spacer"></span>
             @if (Current.Permissions.Has(FilePermission.Download))
             {
-                <button type="button" class="wf-icon-button" title="@Text["preview.download"]" @onclick="() => OnDownload.InvokeAsync(Current)">
+                <button type="button" class="wf-icon-button" title="@Text["Preview.Download"]" @onclick="() => OnDownload.InvokeAsync(Current)">
                     <Icon Name="download" />
                 </button>
             }
-            <button type="button" class="wf-icon-button" title="@Text["preview.close"]" @onclick="OnClose">
+            <button type="button" class="wf-icon-button" title="@Text["Preview.Close"]" @onclick="OnClose">
                 <Icon Name="x" />
             </button>
         </div>
@@ -24,7 +24,7 @@
         <div class="wf-preview-stage" @onclick="OnClose">
             @if (Index > 0)
             {
-                <button type="button" class="wf-preview-nav wf-preview-prev" aria-label="@Text["preview.previous"]" @onclick="() => StepAsync(-1)" @onclick:stopPropagation="true">
+                <button type="button" class="wf-preview-nav wf-preview-prev" aria-label="@Text["Preview.Previous"]" @onclick="() => StepAsync(-1)" @onclick:stopPropagation="true">
                     <Icon Name="chevron-left" />
                 </button>
             }
@@ -54,7 +54,7 @@
                         }
                         else if (text is null)
                         {
-                            <div class="wf-preview-message">@Text["info.loading"]</div>
+                            <div class="wf-preview-message">@Text["Info.Loading"]</div>
                         }
                         else
                         {
@@ -62,14 +62,14 @@
                         }
                         break;
                     default:
-                        <div class="wf-preview-message">@Text["preview.unsupported"]</div>
+                        <div class="wf-preview-message">@Text["Preview.Unsupported"]</div>
                         break;
                 }
             </div>
 
             @if (Index >= 0 && Index < Items.Count - 1)
             {
-                <button type="button" class="wf-preview-nav wf-preview-next" aria-label="@Text["preview.next"]" @onclick="() => StepAsync(1)" @onclick:stopPropagation="true">
+                <button type="button" class="wf-preview-nav wf-preview-next" aria-label="@Text["Preview.Next"]" @onclick="() => StepAsync(1)" @onclick:stopPropagation="true">
                     <Icon Name="chevron-right" />
                 </button>
             }

@@ -139,7 +139,7 @@ public sealed partial class FileManager
 
         if (!Can(FilePermission.Create))
         {
-            toasts.Error(Text["toast.noUpload"]);
+            toasts.Error(Text["Toast.NoUpload"]);
             StateHasChanged();
             return;
         }
@@ -186,7 +186,7 @@ public sealed partial class FileManager
 
         var upload = FindOrAddUpload(id, fileName);
         upload.IsComplete = true;
-        upload.Error = succeeded ? null : error ?? Text["toast.uploadFailed"];
+        upload.Error = succeeded ? null : error ?? Text["Toast.UploadFailed"];
 
         StateHasChanged();
     }
@@ -205,14 +205,14 @@ public sealed partial class FileManager
         }
         else if (failed == 0)
         {
-            toasts.Success(Text.Plural("toast.uploaded", succeeded));
+            toasts.Success(Text.Plural("Toast.Uploaded", succeeded));
 
             // Cleared only on full success: a failure list should stay until it has been read.
             uploads.Clear();
         }
         else
         {
-            toasts.Error(Text.Format("toast.uploadBatchFailed", failed, succeeded + failed));
+            toasts.Error(Text.Format("Toast.UploadBatchFailed", failed, succeeded + failed));
         }
 
         await RefreshAfterChangeAsync();

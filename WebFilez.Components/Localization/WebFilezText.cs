@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace WebFilez.Components.Localization;
 
 /// <summary>
@@ -29,6 +27,36 @@ public sealed class WebFilezText
 
     /// <summary>Whether the catalog asks for a right-to-left layout.</summary>
     public bool IsRightToLeft { get; }
+
+    /// <summary>Every key this text can answer, including ones that fall back to English.</summary>
+    internal IEnumerable<string> Keys
+    {
+        get
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            for (int index = chain.Count - 1; index >= 0; index--)
+            {
+                foreach (string key in chain[index].Keys)
+                {
+                    seen.Add(key);
+                }
+            }
+
+            return seen;
+        }
+    }
+
+    /// <summary>A copy of this text whose values win over the catalogs underneath.</summary>
+    internal WebFilezText WithOverrides(Dictionary<string, string> overrides)
+    {
+        var next = new List<Dictionary<string, string>>(chain.Count + 1) { overrides };
+        foreach (var catalog in chain)
+        {
+            next.Add(catalog);
+        }
+
+        return new WebFilezText(Language, Culture, IsRightToLeft, next);
+    }
 
     /// <summary>The text for a key. A missing key falls back, and the key itself is returned when English has none.</summary>
     /// <param name="key">The catalog key.</param>
@@ -69,8 +97,8 @@ public sealed class WebFilezText
     }
 
     /// <summary>
-    /// Picks <c>{key}.one</c>, <c>{key}.other</c> and the other CLDR categories this language uses.
-    /// A missing category uses <c>.other</c>, then English.
+    /// Picks <c>{key}.One</c>, <c>{key}.Other</c> and the other CLDR categories this language uses.
+    /// A missing category uses <c>.Other</c>, then English.
     /// </summary>
     /// <param name="key">The catalog key, without the category suffix.</param>
     /// <param name="count">The number that selects the category and is formatted into the text.</param>
@@ -109,23 +137,23 @@ public sealed class WebFilezText
             case "ar":
                 if (count == 0)
                 {
-                    yield return "zero";
+                    yield return "Zero";
                 }
                 else if (count == 1)
                 {
-                    yield return "one";
+                    yield return "One";
                 }
                 else if (count == 2)
                 {
-                    yield return "two";
+                    yield return "Two";
                 }
                 else if (count % 100 is >= 3 and <= 10)
                 {
-                    yield return "few";
+                    yield return "Few";
                 }
                 else if (count % 100 is >= 11 and <= 99)
                 {
-                    yield return "many";
+                    yield return "Many";
                 }
 
                 break;
@@ -133,15 +161,15 @@ public sealed class WebFilezText
             case "he":
                 if (count == 1)
                 {
-                    yield return "one";
+                    yield return "One";
                 }
                 else if (count == 2)
                 {
-                    yield return "two";
+                    yield return "Two";
                 }
                 else if (count != 0 && count % 10 == 0)
                 {
-                    yield return "many";
+                    yield return "Many";
                 }
 
                 break;
@@ -150,7 +178,7 @@ public sealed class WebFilezText
             case "hi":
                 if (count is 0 or 1)
                 {
-                    yield return "one";
+                    yield return "One";
                 }
 
                 break;
@@ -158,15 +186,15 @@ public sealed class WebFilezText
             case "pl":
                 if (count == 1)
                 {
-                    yield return "one";
+                    yield return "One";
                 }
                 else if (count % 10 is >= 2 and <= 4 && count % 100 is not (>= 12 and <= 14))
                 {
-                    yield return "few";
+                    yield return "Few";
                 }
                 else
                 {
-                    yield return "many";
+                    yield return "Many";
                 }
 
                 break;
@@ -174,15 +202,15 @@ public sealed class WebFilezText
             case "ru":
                 if (count % 10 == 1 && count % 100 != 11)
                 {
-                    yield return "one";
+                    yield return "One";
                 }
                 else if (count % 10 is >= 2 and <= 4 && count % 100 is not (>= 12 and <= 14))
                 {
-                    yield return "few";
+                    yield return "Few";
                 }
                 else
                 {
-                    yield return "many";
+                    yield return "Many";
                 }
 
                 break;
@@ -197,13 +225,13 @@ public sealed class WebFilezText
             default:
                 if (count == 1)
                 {
-                    yield return "one";
+                    yield return "One";
                 }
 
                 break;
         }
 
-        yield return "other";
+        yield return "Other";
     }
 
     private string PrimaryLanguage()

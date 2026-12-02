@@ -5,23 +5,23 @@
     <div class="wf-dialog wf-dialog-small" role="alertdialog" aria-modal="true" aria-labelledby="@titleId"
          tabindex="-1" @ref="element" @onkeydown="OnKeyDown">
         <div class="wf-dialog-body">
-            <h2 class="wf-dialog-title" id="@titleId">@Text.Format("confirm.conflict.title", name)</h2>
+            <h2 class="wf-dialog-title" id="@titleId">@Text.Format("Confirm.Conflict.Title", name)</h2>
             @if (remaining > 0)
             {
                 <label class="wf-conflict-apply">
                     <input type="checkbox" @bind="applyToRest" />
-                    <span>@Text.Format("confirm.conflict.apply", remaining)</span>
+                    <span>@Text.Format("Confirm.Conflict.Apply", remaining)</span>
                 </label>
             }
         </div>
         <div class="wf-dialog-actions">
-            <button type="button" class="wf-button" @onclick="Cancel">@Text["dialog.cancel"]</button>
+            <button type="button" class="wf-button" @onclick="Cancel">@Text["Dialog.Cancel"]</button>
             <span class="wf-spacer"></span>
-            <button type="button" class="wf-button" @ref="skipButton" @onclick="() => Close(NameConflictChoice.Skip)">@Text["dialog.skip"]</button>
-            <button type="button" class="wf-button" @onclick="() => Close(NameConflictChoice.Rename)">@Text["dialog.keepBoth"]</button>
+            <button type="button" class="wf-button" @ref="skipButton" @onclick="() => Close(NameConflictChoice.Skip)">@Text["Dialog.Skip"]</button>
+            <button type="button" class="wf-button" @onclick="() => Close(NameConflictChoice.Rename)">@Text["Dialog.KeepBoth"]</button>
             @if (allowReplace)
             {
-                <button type="button" class="wf-button wf-button-danger" @onclick="() => Close(NameConflictChoice.Replace)">@Text["dialog.replace"]</button>
+                <button type="button" class="wf-button wf-button-danger" @onclick="() => Close(NameConflictChoice.Replace)">@Text["Dialog.Replace"]</button>
             }
         </div>
     </div>

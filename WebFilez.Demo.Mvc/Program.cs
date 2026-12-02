@@ -1,9 +1,12 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 using LogVue;
 using LogVue.Data.Sqlite;
 using Microsoft.Extensions.FileProviders;
 using Serilog;
 using WebFilez;
 using WebFilez.Demo;
+using WebFilez.Demo.Mvc;
 using WebFilez.Storage.AmazonS3;
 using WebFilez.Storage.AzureBlob;
 using WebFilez.Storage.AzureFiles;
@@ -26,6 +29,14 @@ builder.Services.AddSerilog((services, configuration) => configuration
 DemoFiles.Seed(builder.Environment.ContentRootPath);
 
 builder.Services.AddControllersWithViews();
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var cultures = DemoCultures.All.Select(name => new CultureInfo(name)).ToList();
+    options.DefaultRequestCulture = new RequestCulture("en");
+    options.SupportedCultures = cultures;
+    options.SupportedUICultures = cultures;
+    options.RequestCultureProviders = [new CookieRequestCultureProvider()];
+});
 
 // The file manager is a Blazor component, rendered into the MVC views over a Blazor Server circuit.
 builder.Services.AddServerSideBlazor();
@@ -50,6 +61,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization();
 
 // The "media" root's public URL. Files are added at run time, so MapStaticAssets can't serve them.
 app.UseStaticFiles(new StaticFileOptions
@@ -62,6 +74,26 @@ app.UseStaticFiles(new StaticFileOptions
 app.MapEmulatorPublicFiles();
 
 app.UseRouting();
+
+app.MapGet("/culture/{culture}", (string culture, string? returnUrl, HttpContext http) =>
+{
+    if (DemoCultures.All.Contains(culture, StringComparer.OrdinalIgnoreCase))
+    {
+        http.Response.Cookies.Append(
+            CookieRequestCultureProvider.DefaultCookieName,
+            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture, culture)),
+            new CookieOptions
+            {
+                Path = "/",
+                IsEssential = true,
+                MaxAge = TimeSpan.FromDays(365),
+                SameSite = SameSiteMode.Lax,
+                Secure = http.Request.IsHttps,
+            });
+    }
+
+    return Results.LocalRedirect(LocalReturn(returnUrl));
+});
 
 app.MapStaticAssets();
 app.MapControllers();
@@ -76,3 +108,11 @@ app.MapWebFilezApi();
 app.MapLogVue();
 
 app.Run();
+
+static string LocalReturn(string? returnUrl) =>
+    string.IsNullOrEmpty(returnUrl) ||
+    !returnUrl.StartsWith('/') ||
+    returnUrl.StartsWith("//", StringComparison.Ordinal) ||
+    returnUrl.Contains('\\', StringComparison.Ordinal)
+        ? "/"
+        : returnUrl;

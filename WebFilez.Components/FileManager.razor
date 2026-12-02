@@ -10,20 +10,20 @@
             <div class="wf-toolbar-row">
                 @if (ShowTree)
                 {
-                    <button type="button" class="wf-icon-button" title="@(isTreeOpen ? Text["toolbar.hideFolders"] : Text["toolbar.showFolders"])"
+                    <button type="button" class="wf-icon-button" title="@(isTreeOpen ? Text["Toolbar.HideFolders"] : Text["Toolbar.ShowFolders"])"
                             aria-pressed="@(isTreeOpen ? "true" : "false")" @onclick="() => isTreeOpen = !isTreeOpen">
                         <Icon Name="panel-left" />
                     </button>
                 }
-                <button type="button" class="wf-icon-button" title="@Text["toolbar.back"]"
+                <button type="button" class="wf-icon-button" title="@Text["Toolbar.Back"]"
                         disabled="@(!CanGoBack)" @onclick="GoBackAsync">
                     <Icon Name="@(Text.IsRightToLeft ? "arrow-right" : "arrow-left")" />
                 </button>
-                <button type="button" class="wf-icon-button" title="@Text["toolbar.forward"]"
+                <button type="button" class="wf-icon-button" title="@Text["Toolbar.Forward"]"
                         disabled="@(!CanGoForward)" @onclick="GoForwardAsync">
                     <Icon Name="@(Text.IsRightToLeft ? "arrow-left" : "arrow-right")" />
                 </button>
-                <button type="button" class="wf-icon-button" title="@Text["toolbar.up"]"
+                <button type="button" class="wf-icon-button" title="@Text["Toolbar.Up"]"
                         disabled="@IsAtFloor" @onclick="GoUpAsync">
                     <Icon Name="arrow-up" />
                 </button>
@@ -37,16 +37,16 @@
 
                 <label class="wf-search">
                     <Icon Name="search" />
-                    <input type="search" placeholder="@(searchScope == SearchScope.Folder ? Text["toolbar.filterPlaceholder"] : Text["toolbar.searchPlaceholder"])"
-                           aria-label="@(searchScope == SearchScope.Folder ? Text["toolbar.filterLabel"] : Text["toolbar.searchLabel"])"
+                    <input type="search" placeholder="@(searchScope == SearchScope.Folder ? Text["Toolbar.FilterPlaceholder"] : Text["Toolbar.SearchPlaceholder"])"
+                           aria-label="@(searchScope == SearchScope.Folder ? Text["Toolbar.FilterLabel"] : Text["Toolbar.SearchLabel"])"
                            @bind="filter" @bind:event="oninput" @bind:after="OnFilterChangedAsync" />
                 </label>
-                <select class="wf-input wf-scope" aria-label="@Text["toolbar.scopeLabel"]" value="@searchScope" @onchange="OnScopeChangedAsync">
-                    <option value="@SearchScope.Folder">@Text["scope.folder"]</option>
-                    <option value="@SearchScope.Root">@Text["scope.root"]</option>
+                <select class="wf-input wf-scope" aria-label="@Text["Toolbar.ScopeLabel"]" value="@searchScope" @onchange="OnScopeChangedAsync">
+                    <option value="@SearchScope.Folder">@Text["Scope.Folder"]</option>
+                    <option value="@SearchScope.Root">@Text["Scope.Root"]</option>
                     @if (!IsConfined)
                     {
-                        <option value="@SearchScope.All">@Text["scope.all"]</option>
+                        <option value="@SearchScope.All">@Text["Scope.All"]</option>
                     }
                 </select>
             </div>
@@ -54,11 +54,11 @@
             <div class="wf-toolbar-row">
                 @if (UndoSupported)
                 {
-                    <button type="button" class="wf-icon-button" title="@Text["toolbar.undo"]"
+                    <button type="button" class="wf-icon-button" title="@Text["Toolbar.Undo"]"
                             disabled="@(!CanUndo)" @onclick="UndoAsync">
                         <Icon Name="undo" />
                     </button>
-                    <button type="button" class="wf-icon-button" title="@Text["toolbar.redo"]"
+                    <button type="button" class="wf-icon-button" title="@Text["Toolbar.Redo"]"
                             disabled="@(!CanRedo)" @onclick="RedoAsync">
                         <Icon Name="redo" />
                     </button>
@@ -72,37 +72,37 @@
                     <div class="wf-dropdown">
                         <button type="button" class="wf-button wf-button-primary" aria-haspopup="menu"
                                 aria-expanded="@(openMenu == "new" ? "true" : "false")" @onclick='() => ToggleMenu("new")'>
-                            <Icon Name="plus" /> <span class="wf-hide-narrow">@Text["toolbar.new"]</span>
+                            <Icon Name="plus" /> <span class="wf-hide-narrow">@Text["Toolbar.New"]</span>
                         </button>
                         @if (openMenu == "new")
                         {
                             <div class="wf-menu-layer" @onclick="() => openMenu = null"></div>
                             <div class="wf-menu wf-menu-dropdown" role="menu">
                                 <button type="button" role="menuitem" class="wf-menu-item" @onclick="() => RunMenuAsync(CreateFolderAsync)">
-                                    <Icon Name="folder-plus" /> <span>@Text["toolbar.folder"]</span>
+                                    <Icon Name="folder-plus" /> <span>@Text["Toolbar.Folder"]</span>
                                 </button>
                                 <button type="button" role="menuitem" class="wf-menu-item" @onclick="() => RunMenuAsync(CreateTextFileAsync)">
-                                    <Icon Name="file-plus" /> <span>@Text["toolbar.textFile"]</span>
+                                    <Icon Name="file-plus" /> <span>@Text["Toolbar.TextFile"]</span>
                                 </button>
                                 <div class="wf-menu-separator" role="separator"></div>
                                 <button type="button" role="menuitem" class="wf-menu-item" @onclick="() => RunMenuAsync(() => PickFilesAsync(false))">
-                                    <Icon Name="upload" /> <span>@Text["toolbar.uploadFiles"]</span>
+                                    <Icon Name="upload" /> <span>@Text["Toolbar.UploadFiles"]</span>
                                 </button>
                                 <button type="button" role="menuitem" class="wf-menu-item" @onclick="() => RunMenuAsync(() => PickFilesAsync(true))">
-                                    <Icon Name="folder-up" /> <span>@Text["toolbar.uploadFolder"]</span>
+                                    <Icon Name="folder-up" /> <span>@Text["Toolbar.UploadFolder"]</span>
                                 </button>
                             </div>
                         }
                     </div>
 
-                    <button type="button" class="wf-button" title="@Text["toolbar.uploadFiles"]" @onclick="() => PickFilesAsync(false)">
-                        <Icon Name="upload" /> <span class="wf-hide-narrow">@Text["toolbar.upload"]</span>
+                    <button type="button" class="wf-button" title="@Text["Toolbar.UploadFiles"]" @onclick="() => PickFilesAsync(false)">
+                        <Icon Name="upload" /> <span class="wf-hide-narrow">@Text["Toolbar.Upload"]</span>
                     </button>
                 }
 
                 @if (SelectionMode != Constants.SelectionModes.Single)
                 {
-                    <button type="button" class="wf-icon-button" title="@($"{Text["menu.selectInvert"]} (Ctrl+Shift+I)")"
+                    <button type="button" class="wf-icon-button" title="@($"{Text["Menu.SelectInvert"]} (Ctrl+Shift+I)")"
                             disabled="@(!Rows().Any())" @onclick="InvertSelectionAsync">
                         <Icon Name="invert" />
                     </button>
@@ -117,14 +117,14 @@
                     @if (CanToggleFavorite)
                     {
                         <button type="button" class="wf-icon-button"
-                                title="@Text[SelectedFolderIsFavorite ? "menu.removeFavorite" : "menu.addFavorite"]"
+                                title="@Text[SelectedFolderIsFavorite ? "Menu.RemoveFavorite" : "Menu.AddFavorite"]"
                                 @onclick="ToggleSelectedFavoriteAsync">
                             <Icon Name="star" />
                         </button>
                     }
                     @if (CanPreviewSelection)
                     {
-                        <button type="button" class="wf-icon-button" title="@Text["menu.preview"]" @onclick="PreviewSelectionAsync"><Icon Name="eye" /></button>
+                        <button type="button" class="wf-icon-button" title="@Text["Menu.Preview"]" @onclick="PreviewSelectionAsync"><Icon Name="eye" /></button>
                     }
                     @if (CanEditSelection)
                     {
@@ -132,40 +132,40 @@
                     }
                     @if (CanOnSelection(FilePermission.Download))
                     {
-                        <button type="button" class="wf-icon-button" title="@Text["toolbar.download"]" @onclick="DownloadSelectionAsync"><Icon Name="download" /></button>
+                        <button type="button" class="wf-icon-button" title="@Text["Toolbar.Download"]" @onclick="DownloadSelectionAsync"><Icon Name="download" /></button>
                     }
                     @if (CanOnSelection(FilePermission.Read) && Can(FilePermission.Create))
                     {
-                        <button type="button" class="wf-icon-button" title="@Text["toolbar.copy"]" @onclick="() => SetClipboard(isCut: false)"><Icon Name="copy" /></button>
+                        <button type="button" class="wf-icon-button" title="@Text["Toolbar.Copy"]" @onclick="() => SetClipboard(isCut: false)"><Icon Name="copy" /></button>
                     }
                     @if (CanOnSelection(FilePermission.Move | FilePermission.Delete))
                     {
-                        <button type="button" class="wf-icon-button" title="@Text["toolbar.cut"]" @onclick="() => SetClipboard(isCut: true)"><Icon Name="scissors" /></button>
+                        <button type="button" class="wf-icon-button" title="@Text["Toolbar.Cut"]" @onclick="() => SetClipboard(isCut: true)"><Icon Name="scissors" /></button>
                     }
                     @if (selection.Count == 1 && CanOnSelection(FilePermission.Rename))
                     {
-                        <button type="button" class="wf-icon-button" title="@Text["toolbar.rename"]" @onclick="RenameAsync"><Icon Name="pencil" /></button>
+                        <button type="button" class="wf-icon-button" title="@Text["Toolbar.Rename"]" @onclick="RenameAsync"><Icon Name="pencil" /></button>
                     }
                     @if (CanOnSelection(FilePermission.Delete))
                     {
-                        <button type="button" class="wf-icon-button wf-icon-button-danger" title="@Text["toolbar.delete"]" @onclick="DeleteAsync"><Icon Name="trash" /></button>
+                        <button type="button" class="wf-icon-button wf-icon-button-danger" title="@Text["Toolbar.Delete"]" @onclick="DeleteAsync"><Icon Name="trash" /></button>
                     }
                 }
 
                 @if (clipboard is not null && Can(FilePermission.Create))
                 {
                     <span class="wf-toolbar-divider"></span>
-                    <button type="button" class="wf-button" title="@Text["toolbar.paste"]" @onclick="() => PasteAsync()">
-                        <Icon Name="clipboard" /> <span class="wf-hide-narrow">@Text.Format("menu.paste", clipboard.Paths.Count)</span>
+                    <button type="button" class="wf-button" title="@Text["Toolbar.Paste"]" @onclick="() => PasteAsync()">
+                        <Icon Name="clipboard" /> <span class="wf-hide-narrow">@Text.Format("Menu.Paste", clipboard.Paths.Count)</span>
                     </button>
-                    <button type="button" class="wf-icon-button" title="@Text["toolbar.clearClipboard"]" @onclick="() => clipboard = null"><Icon Name="x" /></button>
+                    <button type="button" class="wf-icon-button" title="@Text["Toolbar.ClearClipboard"]" @onclick="() => clipboard = null"><Icon Name="x" /></button>
                 }
 
                 <span class="wf-spacer"></span>
 
                 @if (!kindLocked)
                 {
-                    <div class="wf-segmented wf-kind-filter" role="group" aria-label="@Text["toolbar.show"]">
+                    <div class="wf-segmented wf-kind-filter" role="group" aria-label="@Text["Toolbar.Show"]">
                         @foreach (var option in KindFilters)
                         {
                             <button type="button" class="@(kindFilter == option.Filter ? "wf-active" : null)" title="@option.Label"
@@ -176,7 +176,7 @@
                     </div>
                 }
 
-                <div class="wf-segmented" role="group" aria-label="@Text["toolbar.view"]">
+                <div class="wf-segmented" role="group" aria-label="@Text["Toolbar.View"]">
                     @foreach (var option in ViewModes)
                     {
                         <button type="button" class="@(viewMode == option.Mode ? "wf-active" : null)" title="@option.Label"
@@ -187,7 +187,7 @@
                 </div>
 
                 <div class="wf-dropdown">
-                    <button type="button" class="wf-icon-button" title="@Text["toolbar.sortOptions"]" aria-haspopup="menu"
+                    <button type="button" class="wf-icon-button" title="@Text["Toolbar.SortOptions"]" aria-haspopup="menu"
                             aria-expanded="@(openMenu == "options" ? "true" : "false")" @onclick='() => ToggleMenu("options")'>
                         <Icon Name="sliders" />
                     </button>
@@ -195,13 +195,13 @@
                     {
                         <div class="wf-menu-layer" @onclick="() => openMenu = null"></div>
                         <div class="wf-menu wf-menu-dropdown wf-menu-end" role="menu">
-                            <div class="wf-menu-heading">@Text["toolbar.sortBy"]</div>
+                            <div class="wf-menu-heading">@Text["Toolbar.SortBy"]</div>
                             @foreach (var field in Enum.GetValues<ListingSortField>())
                             {
                                 <button type="button" role="menuitemradio" aria-checked="@(sortBy == field ? "true" : "false")"
                                         class="wf-menu-item" @onclick="() => RunMenuAsync(() => SortByAsync(field))">
                                     <Icon Name="@(sortBy != field ? "x" : descending ? "chevron-down" : "arrow-up")" Class="@(sortBy != field ? "wf-invisible" : null)" />
-                                    <span>@Text["sort." + field.ToString().ToLowerInvariant()]</span>
+                                    <span>@Text["Sort." + field]</span>
                                 </button>
                             }
                             <div class="wf-menu-separator" role="separator"></div>
@@ -209,24 +209,27 @@
                             {
                                 <button type="button" role="menuitemcheckbox" aria-checked="@(showHidden ? "true" : "false")"
                                         class="wf-menu-item" @onclick="() => RunMenuAsync(ToggleHiddenAsync)">
-                                    <Icon Name="check" Class="@(showHidden ? null : "wf-invisible")" /> <span>@Text["toolbar.showHidden"]</span>
+                                    <Icon Name="check" Class="@(showHidden ? null : "wf-invisible")" /> <span>@Text["Toolbar.ShowHidden"]</span>
                                 </button>
                             }
                             <button type="button" role="menuitemcheckbox" aria-checked="@(isInfoOpen ? "true" : "false")"
                                     class="wf-menu-item" @onclick="() => RunMenuAsync(ToggleInfoAsync)">
-                                <Icon Name="check" Class="@(isInfoOpen ? null : "wf-invisible")" /> <span>@Text["toolbar.detailsPanel"]</span>
+                                <Icon Name="check" Class="@(isInfoOpen ? null : "wf-invisible")" /> <span>@Text["Toolbar.DetailsPanel"]</span>
                             </button>
                             <div class="wf-menu-separator" role="separator"></div>
                             <button type="button" role="menuitem" class="wf-menu-item" @onclick="() => RunMenuAsync(RefreshAfterChangeAsync)">
-                                <Icon Name="refresh" /> <span>@Text["toolbar.refresh"]</span>
+                                <Icon Name="refresh" /> <span>@Text["Toolbar.Refresh"]</span>
                             </button>
                         </div>
                     }
                 </div>
-                <button type="button" class="wf-icon-button @(isLanguageOpen ? "wf-active" : null)" title="@Text["toolbar.language"]"
-                        aria-pressed="@(isLanguageOpen ? "true" : "false")" @onclick="ToggleLanguage">
-                    <Icon Name="languages" />
-                </button>
+                @if (string.IsNullOrWhiteSpace(Language))
+                {
+                    <button type="button" class="wf-icon-button @(isLanguageOpen ? "wf-active" : null)" title="@Text["Toolbar.Language"]"
+                            aria-pressed="@(isLanguageOpen ? "true" : "false")" @onclick="ToggleLanguage">
+                        <Icon Name="languages" />
+                    </button>
+                }
             </div>
         </div>
 
@@ -246,7 +249,7 @@
                 </div>
             }
 
-            <div class="wf-listing" tabindex="0" @ref="listingElement" data-drop-label="@Text["listing.dropOverlay"]"
+            <div class="wf-listing" tabindex="0" @ref="listingElement" data-drop-label="@Text["Listing.DropOverlay"]"
                  @onclick="ClearSelection"
                  @oncontextmenu="ShowBackgroundMenu" @oncontextmenu:preventDefault="true">
                 @if (ShowingSearch)
@@ -255,20 +258,20 @@
                         @if (searchError is not null)
                         {
                             <span>@searchError</span>
-                            <button type="button" class="wf-button" @onclick="RunSearchAsync">@Text["listing.tryAgain"]</button>
+                            <button type="button" class="wf-button" @onclick="RunSearchAsync">@Text["Listing.TryAgain"]</button>
                         }
                         else if (searchResults is null)
                         {
-                            <span class="wf-spinner" role="status" aria-label="@Text["listing.loading"]"></span>
+                            <span class="wf-spinner" role="status" aria-label="@Text["Listing.Loading"]"></span>
                         }
                         else
                         {
-                            <span>@Text.Plural("count.items", searchResults.Hits.Count)</span>
+                            <span>@Text.Plural("Count.Items", searchResults.Hits.Count)</span>
                             @if (searchResults.Truncated)
                             {
-                                <span class="wf-muted">@Text["listing.truncated"]</span>
+                                <span class="wf-muted">@Text["Listing.Truncated"]</span>
                             }
-                            <button type="button" class="wf-button" @onclick="ClearSearchAsync">@Text["listing.clearSearch"]</button>
+                            <button type="button" class="wf-button" @onclick="ClearSearchAsync">@Text["Listing.ClearSearch"]</button>
                         }
                     </div>
                 }
@@ -277,16 +280,16 @@
                     <div class="wf-empty">
                         <Icon Name="alert" Class="wf-empty-icon" />
                         <p>@loadError</p>
-                        <button type="button" class="wf-button" @onclick="LoadAsync" @onclick:stopPropagation="true">@Text["listing.tryAgain"]</button>
+                        <button type="button" class="wf-button" @onclick="LoadAsync" @onclick:stopPropagation="true">@Text["Listing.TryAgain"]</button>
                     </div>
                 }
                 else if (listing is null && !ShowingSearch)
                 {
-                    <div class="wf-empty"><span class="wf-spinner" role="status" aria-label="@Text["listing.loading"]"></span></div>
+                    <div class="wf-empty"><span class="wf-spinner" role="status" aria-label="@Text["Listing.Loading"]"></span></div>
                 }
                 else if (ShowingSearch && searchResults is null && searchError is null)
                 {
-                    <div class="wf-empty"><span class="wf-spinner" role="status" aria-label="@Text["listing.loading"]"></span></div>
+                    <div class="wf-empty"><span class="wf-spinner" role="status" aria-label="@Text["Listing.Loading"]"></span></div>
                 }
                 else
                 {
@@ -298,17 +301,17 @@
                                  SelectedKeys="selection"
                                  ActiveKey="activeKey"
                                  CutPaths="CutPaths"
-                                 EmptyText="@(ShowingSearch ? Text["listing.noResults"] : !string.IsNullOrWhiteSpace(filter) || kindFilter != KindFilter.All ? Text["listing.noMatches"] : Text["listing.empty"])"
+                                 EmptyText="@(ShowingSearch ? Text["Listing.NoResults"] : !string.IsNullOrWhiteSpace(filter) || kindFilter != KindFilter.All ? Text["Listing.NoMatches"] : Text["Listing.Empty"])"
                                  ShowDropHint="@(!ShowingSearch && Can(FilePermission.Create) && string.IsNullOrWhiteSpace(filter) && kindFilter == KindFilter.All)"
-                                 DropHint="@Text["listing.dropHint"]"
+                                 DropHint="@Text["Listing.DropHint"]"
                                  ShowCheckboxes="@(SelectionMode != Constants.SelectionModes.Single)"
                                  ShowLocation="ShowingSearch"
-                                 SelectAllLabel="@Text["listing.selectAll"]"
-                                 NameHeader="@Text["listing.name"]"
-                                 SizeHeader="@Text["listing.size"]"
-                                 ModifiedHeader="@Text["listing.modified"]"
-                                 LocationHeader="@Text["listing.location"]"
-                                 FolderLabel="@Text["listing.folder"]"
+                                 SelectAllLabel="@Text["Listing.SelectAll"]"
+                                 NameHeader="@Text["Listing.Name"]"
+                                 SizeHeader="@Text["Listing.Size"]"
+                                 ModifiedHeader="@Text["Listing.Modified"]"
+                                 LocationHeader="@Text["Listing.Location"]"
+                                 FolderLabel="@Text["Listing.Folder"]"
                                  IsSelectable="IsSelectable"
                                  CanDrag="CanDrag"
                                  OnItemClick="OnItemClickAsync"
@@ -325,7 +328,7 @@
                     {
                         <div class="wf-more">
                             <button type="button" class="wf-button" @onclick="LoadMoreAsync" @onclick:stopPropagation="true">
-                                @Text.Format("listing.showMore", listing.Items.Count.ToString("N0", Text.Culture), listing.TotalCount.ToString("N0", Text.Culture))
+                                @Text.Format("Listing.ShowMore", listing.Items.Count.ToString("N0", Text.Culture), listing.TotalCount.ToString("N0", Text.Culture))
                             </button>
                         </div>
                     }
@@ -360,18 +363,18 @@
         <div class="wf-status">
             @if (listing is not null)
             {
-                <span>@Text.Plural("count.items", ShowingSearch && searchResults is not null ? searchResults.Hits.Count : listing.TotalCount)</span>
+                <span>@Text.Plural("Count.Items", ShowingSearch && searchResults is not null ? searchResults.Hits.Count : listing.TotalCount)</span>
                 @if (!ShowingSearch)
                 {
                     <span class="wf-muted wf-hide-narrow">@Format.Size(listing.TotalSizeBytes)</span>
                 }
                 @if (selection.Count > 0)
                 {
-                    <span class="wf-muted">@Text.Format("status.selected", selection.Count)</span>
+                    <span class="wf-muted">@Text.Format("Status.Selected", selection.Count)</span>
                 }
                 @if (!Can(FilePermission.Create | FilePermission.Modify | FilePermission.Delete))
                 {
-                    <span class="wf-badge"><Icon Name="lock" /> @Text["status.readOnly"]</span>
+                    <span class="wf-badge"><Icon Name="lock" /> @Text["Status.ReadOnly"]</span>
                 }
             }
             <span class="wf-spacer"></span>
@@ -379,7 +382,7 @@
             {
                 <span class="wf-muted wf-small wf-hide-narrow">@PickerHint</span>
                 <button type="button" class="wf-button wf-button-primary" disabled="@(!CanConfirmSelection)" @onclick="ConfirmSelectionAsync">
-                    <Icon Name="check-circle" /> @SelectLabel
+                    <Icon Name="check-circle" /> @SelectText
                 </button>
             }
         </div>

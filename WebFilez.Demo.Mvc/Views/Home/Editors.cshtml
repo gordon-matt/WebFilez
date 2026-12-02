@@ -32,6 +32,7 @@
 <dialog id="wf-editor-picker" class="demo-dialog" aria-label="Choose an image">
     <component type="typeof(FileManager)" render-mode="Server"
                param-Root="@("media")"
+               param-Language="@System.Globalization.CultureInfo.CurrentUICulture.Name"
                param-SelectionMode="@Constants.SelectionModes.Single"
                param-Accept="@("image/*")"
                param-SelectLabel="@("Insert image")"

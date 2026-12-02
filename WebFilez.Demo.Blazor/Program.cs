@@ -1,9 +1,12 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 using LogVue;
 using LogVue.Data.Sqlite;
 using Microsoft.Extensions.FileProviders;
 using Serilog;
 using WebFilez;
 using WebFilez.Demo;
+using WebFilez.Demo.Blazor;
 using WebFilez.Demo.Blazor.Components;
 using WebFilez.Storage.AmazonS3;
 using WebFilez.Storage.AzureBlob;
@@ -29,6 +32,14 @@ builder.Services.AddSerilog((services, configuration) => configuration
 DemoFiles.Seed(builder.Environment.ContentRootPath);
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var cultures = DemoCultures.All.Select(name => new CultureInfo(name)).ToList();
+    options.DefaultRequestCulture = new RequestCulture("en");
+    options.SupportedCultures = cultures;
+    options.SupportedUICultures = cultures;
+    options.RequestCultureProviders = [new CookieRequestCultureProvider()];
+});
 
 builder.Services
     .AddWebFilez(builder.Configuration)
@@ -58,6 +69,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization();
 app.UseCors();
 
 // The "media" root's public URL. Files are added at run time, so MapStaticAssets can't serve them.
@@ -82,6 +94,34 @@ app.MapWebFilezApi().RequireCors(EmbedCorsPolicy);
 // app.MapLogVue().RequireAuthorization();
 app.MapLogVue();
 
+app.MapGet("/culture/{culture}", (string culture, string? returnUrl, HttpContext http) =>
+{
+    if (DemoCultures.All.Contains(culture, StringComparer.OrdinalIgnoreCase))
+    {
+        http.Response.Cookies.Append(
+            CookieRequestCultureProvider.DefaultCookieName,
+            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture, culture)),
+            new CookieOptions
+            {
+                Path = "/",
+                IsEssential = true,
+                MaxAge = TimeSpan.FromDays(365),
+                SameSite = SameSiteMode.Lax,
+                Secure = http.Request.IsHttps,
+            });
+    }
+
+    return Results.LocalRedirect(LocalReturn(returnUrl));
+});
+
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 app.Run();
+
+static string LocalReturn(string? returnUrl) =>
+    string.IsNullOrEmpty(returnUrl) ||
+    !returnUrl.StartsWith('/') ||
+    returnUrl.StartsWith("//", StringComparison.Ordinal) ||
+    returnUrl.Contains('\\', StringComparison.Ordinal)
+        ? "/"
+        : returnUrl;

@@ -22,6 +22,17 @@ function webFilez() {
   return {
     name: 'webfilez',
 
+    // These scripts live in the published custom element, not in this project.
+    // Leave the URL for the browser; configureServer reads it from that output.
+    resolveId(id) {
+      const clean = id.split('?')[0]
+      if (!BLAZOR_FOLDERS.some(folder => clean.startsWith(`/${folder}/`))) {
+        return null
+      }
+
+      return { id: clean, external: true }
+    },
+
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = decodeURIComponent((req.url ?? '').split('?')[0])

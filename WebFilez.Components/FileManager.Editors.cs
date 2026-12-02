@@ -41,7 +41,7 @@ public sealed partial class FileManager
             FileKinds.GetMimeType(item.Name),
             Theme,
             Text.Language,
-            Text["editor.opening"]);
+            Text["Editor.Opening"]);
 
         try
         {
@@ -54,7 +54,7 @@ public sealed partial class FileManager
         }
         catch (JSException)
         {
-            toasts.Error(Text["editor.openFailed"]);
+            toasts.Error(Text["Editor.OpenFailed"]);
             StateHasChanged();
         }
     }
@@ -65,7 +65,7 @@ public sealed partial class FileManager
     [JSInvokable]
     public async Task OnEditorSaved(string fileName)
     {
-        toasts.Success(Text.Format("toast.saved", fileName));
+        toasts.Success(Text.Format("Toast.Saved", fileName));
         await RefreshAfterChangeAsync();
         StateHasChanged();
     }
@@ -75,7 +75,7 @@ public sealed partial class FileManager
     [JSInvokable]
     public void OnEditorFailed(string? message)
     {
-        toasts.Error(string.IsNullOrWhiteSpace(message) ? Text["editor.saveFailed"] : message);
+        toasts.Error(string.IsNullOrWhiteSpace(message) ? Text["Editor.SaveFailed"] : message);
         StateHasChanged();
     }
 

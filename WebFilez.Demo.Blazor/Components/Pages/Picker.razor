@@ -28,6 +28,7 @@
     <div class="demo-modal" @onclick="() => isPicking = false">
         <div class="demo-modal-body" role="dialog" aria-label="Choose an image" @onclick:stopPropagation="true">
             <FileManager Root="media"
+                         Language="@System.Globalization.CultureInfo.CurrentUICulture.Name"
                          SelectionMode="@Constants.SelectionModes.Single"
                          Accept="image/*"
                          SelectLabel="Use image"

@@ -6,6 +6,7 @@
 
 <component type="typeof(FileManager)" render-mode="Server"
            param-Height="@("calc(100vh - 170px)")"
+           param-Language="@System.Globalization.CultureInfo.CurrentUICulture.Name"
            param-Editors="@("filerobot:.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif|superdoc:.docx|fortunesheet:.xlsx,.csv")" />
 
 <p id="demo-status" class="demo-muted">Drop files anywhere on the listing to upload them.</p>

@@ -1,13 +1,13 @@
-<aside class="wf-info" aria-label="@Text["toolbar.language"]">
+<aside class="wf-info" aria-label="@Text["Toolbar.Language"]">
     <div class="wf-info-header">
-        <strong>@Text["toolbar.language"]</strong>
+        <strong>@Text["Toolbar.Language"]</strong>
         <span class="wf-spacer"></span>
-        <button type="button" class="wf-icon-button" aria-label="@Text["dialog.close"]" @onclick="OnClose">
+        <button type="button" class="wf-icon-button" aria-label="@Text["Dialog.Close"]" @onclick="OnClose">
             <Icon Name="x" />
         </button>
     </div>
 
-    <div class="wf-language-list" role="listbox" aria-label="@Text["toolbar.language"]">
+    <div class="wf-language-list" role="listbox" aria-label="@Text["Toolbar.Language"]">
         @foreach (var language in Languages)
         {
             bool current = string.Equals(CurrentTag, language.Tag, StringComparison.OrdinalIgnoreCase);

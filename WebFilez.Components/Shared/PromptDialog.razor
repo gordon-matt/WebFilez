@@ -11,7 +11,7 @@
                        @onkeydown="OnKeyDown" autocomplete="off" spellcheck="false" />
             </div>
             <div class="wf-dialog-actions">
-                <button type="button" class="wf-button" @onclick="() => Close(null)">@Text["dialog.cancel"]</button>
+                <button type="button" class="wf-button" @onclick="() => Close(null)">@Text["Dialog.Cancel"]</button>
                 <button type="submit" class="wf-button wf-button-primary" disabled="@string.IsNullOrWhiteSpace(value)">@confirmLabel</button>
             </div>
         </form>

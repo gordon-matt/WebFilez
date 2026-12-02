@@ -17,22 +17,22 @@ internal static class Format
 
         if (age.TotalMinutes < 1)
         {
-            return text["time.justNow"];
+            return text["Time.JustNow"];
         }
 
         if (age.TotalHours < 1)
         {
-            return text.Plural("time.minutes", (int)age.TotalMinutes);
+            return text.Plural("Time.Minutes", (int)age.TotalMinutes);
         }
 
         if (age.TotalDays < 1)
         {
-            return text.Plural("time.hours", (int)age.TotalHours);
+            return text.Plural("Time.Hours", (int)age.TotalHours);
         }
 
         if (age.TotalDays < 7)
         {
-            return text.Plural("time.days", (int)age.TotalDays);
+            return text.Plural("Time.Days", (int)age.TotalDays);
         }
 
         return utc.ToString("d MMM yyyy", text.Culture);

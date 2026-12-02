@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using WebFilez.Components.Infrastructure;
 using WebFilez.Components.Localization;
 using WebFilez.Components.Parts;
@@ -25,18 +26,18 @@ public sealed partial class FileManager
 
     private (ListingViewMode Mode, string Icon, string Label)[] ViewModes =>
     [
-        (ListingViewMode.Tiles, "grid", Text["view.tiles"]),
-        (ListingViewMode.List, "list", Text["view.list"]),
-        (ListingViewMode.Compact, "compact", Text["view.compact"]),
+        (ListingViewMode.Tiles, "grid", Text["View.Tiles"]),
+        (ListingViewMode.List, "list", Text["View.List"]),
+        (ListingViewMode.Compact, "compact", Text["View.Compact"]),
     ];
 
     private (KindFilter Filter, string Icon, string Label)[] KindFilters =>
     [
-        (KindFilter.All, "folder", Text["kind.all"]),
-        (KindFilter.Images, "image", Text["kind.images"]),
-        (KindFilter.Documents, "file-text", Text["kind.documents"]),
-        (KindFilter.Media, "music", Text["kind.media"]),
-        (KindFilter.Archives, "archive", Text["kind.archives"]),
+        (KindFilter.All, "folder", Text["Kind.All"]),
+        (KindFilter.Images, "image", Text["Kind.Images"]),
+        (KindFilter.Documents, "file-text", Text["Kind.Documents"]),
+        (KindFilter.Media, "music", Text["Kind.Media"]),
+        (KindFilter.Archives, "archive", Text["Kind.Archives"]),
     ];
 
     private readonly HashSet<string> selection = new(StringComparer.Ordinal);
@@ -166,7 +167,10 @@ public sealed partial class FileManager
     /// <summary>CSS classes added to the root element.</summary>
     [Parameter] public string? Class { get; set; }
 
-    /// <summary>IETF language tag, such as <c>fr-CA</c>. Empty follows the saved choice, then the UI culture.</summary>
+    /// <summary>
+    /// IETF language tag, such as <c>fr-CA</c>. Empty follows the saved choice, then the UI culture, and shows the language menu.
+    /// A value locks this instance to that language and hides the menu.
+    /// </summary>
     [Parameter] public string? Language { get; set; }
 
     /// <summary>
@@ -295,10 +299,10 @@ public sealed partial class FileManager
         && SelectedItems.All(IsSelectable);
 
     private string PickerHint => string.IsNullOrWhiteSpace(Accept)
-        ? Text[SelectionMode == Constants.SelectionModes.Multiple ? "status.chooseFiles" : "status.chooseFile"]
+        ? Text[SelectionMode == Constants.SelectionModes.Multiple ? "Status.ChooseFiles" : "Status.ChooseFile"]
         : Text.Format(
-            "status.chooseTyped",
-            Text[SelectionMode == Constants.SelectionModes.Multiple ? "status.files" : "status.aFile"],
+            "Status.ChooseTyped",
+            Text[SelectionMode == Constants.SelectionModes.Multiple ? "Status.Files" : "Status.AFile"],
             Accept);
 
     /// <inheritdoc/>
@@ -307,7 +311,7 @@ public sealed partial class FileManager
         interop = new WebFilezInterop(JS);
         urls = new WebFilezUrls(Navigation, ApiAddress);
         viewMode = ParseView(View);
-        text = Locales.Resolve(string.IsNullOrWhiteSpace(Language) ? CultureInfo.CurrentUICulture.Name : Language);
+        text = ResolveText(string.IsNullOrWhiteSpace(Language) ? CultureInfo.CurrentUICulture.Name : Language);
         appliedLanguageParameter = string.IsNullOrWhiteSpace(Language) ? null : Language;
     }
 
@@ -349,7 +353,7 @@ public sealed partial class FileManager
 
         if (rootId is null)
         {
-            loadError = Text["error.noFolders"];
+            loadError = Text["Error.NoFolders"];
             return;
         }
 
@@ -412,7 +416,7 @@ public sealed partial class FileManager
 
             if (string.IsNullOrWhiteSpace(Language) && await interop.GetStoredAsync("lang") is { Length: > 0 } storedLanguage)
             {
-                text = Locales.Resolve(storedLanguage);
+                text = ResolveText(storedLanguage);
                 StateHasChanged();
             }
 
@@ -431,12 +435,20 @@ public sealed partial class FileManager
         }
 
         appliedLanguageParameter = Language;
-        text = Locales.Resolve(Language);
+        text = ResolveText(Language);
     }
+
+    private WebFilezText ResolveText(string? tag) =>
+        Locales.Resolve(tag, Services.GetService<IStringLocalizer>());
+
+    private string SelectText =>
+        string.IsNullOrWhiteSpace(SelectLabel) || SelectLabel == "Select"
+            ? Text["Picker.Select"]
+            : SelectLabel;
 
     private async Task SetLanguageAsync(string tag)
     {
-        text = Locales.Resolve(tag);
+        text = ResolveText(tag);
         isLanguageOpen = false;
         if (string.IsNullOrWhiteSpace(Language))
         {
@@ -1154,10 +1166,10 @@ public sealed partial class FileManager
 
     private string EditButtonTitle =>
         SelectedRows() is [var only] && HasExternalEditor(only)
-            ? Text.Format("menu.editWith", matchedEditors[0].Name)
+            ? Text.Format("Menu.EditWith", matchedEditors[0].Name)
             : SelectedRows() is [var file] && FileKinds.IsEditable(file.Item.Kind) && !CanOn(file.Item, FilePermission.Modify)
-                ? Text["menu.viewSource"]
-                : Text["menu.edit"];
+                ? Text["Menu.ViewSource"]
+                : Text["Menu.Edit"];
 
     private string EditButtonIcon =>
         SelectedRows() is [var only] && FileKinds.IsEditable(only.Item.Kind) && !HasExternalEditor(only) && !CanOn(only.Item, FilePermission.Modify)
@@ -1252,7 +1264,7 @@ public sealed partial class FileManager
     }
 
     private Task<bool> ConfirmDiscardAsync() =>
-        confirm?.ShowAsync(Text["confirm.discard.title"], Text["confirm.discard.message"], Text["dialog.discard"], isDestructive: true)
+        confirm?.ShowAsync(Text["Confirm.Discard.Title"], Text["Confirm.Discard.Message"], Text["Dialog.Discard"], isDestructive: true)
         ?? Task.FromResult(true);
 
     // ------------------------------------------------------------------- picker

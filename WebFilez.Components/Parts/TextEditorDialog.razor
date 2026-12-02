@@ -3,34 +3,34 @@
 @if (file is not null)
 {
     <div class="wf-backdrop"></div>
-    <div class="wf-dialog wf-dialog-editor" role="dialog" aria-modal="true" aria-label="@Text.Format("editor.edit", file.Name)"
+    <div class="wf-dialog wf-dialog-editor" role="dialog" aria-modal="true" aria-label="@Text.Format("Editor.Edit", file.Name)"
          @onkeydown="OnKeyDown">
         <div class="wf-dialog-header">
             <Icon Name="file-code" />
             <strong class="wf-clip" title="@file.Path">@file.Name</strong>
             @if (IsDirty)
             {
-                <span class="wf-badge">@Text["editor.unsaved"]</span>
+                <span class="wf-badge">@Text["Editor.Unsaved"]</span>
             }
             @if (!file.CanSave)
             {
-                <span class="wf-badge"><Icon Name="lock" /> @Text["editor.readOnly"]</span>
+                <span class="wf-badge"><Icon Name="lock" /> @Text["Editor.ReadOnly"]</span>
             }
             <span class="wf-spacer"></span>
-            <button type="button" class="wf-icon-button" aria-label="@Text["editor.close"]" @onclick="CloseAsync">
+            <button type="button" class="wf-icon-button" aria-label="@Text["Editor.Close"]" @onclick="CloseAsync">
                 <Icon Name="x" />
             </button>
         </div>
         <textarea class="wf-editor" spellcheck="false" @ref="textArea" readonly="@(!file.CanSave)"
                   @bind="content" @bind:event="oninput"></textarea>
         <div class="wf-dialog-actions">
-            <span class="wf-muted wf-small">@(file.CanSave ? Text["editor.saveHint"] : Text["editor.viewOnly"])</span>
+            <span class="wf-muted wf-small">@(file.CanSave ? Text["Editor.SaveHint"] : Text["Editor.ViewOnly"])</span>
             <span class="wf-spacer"></span>
-            <button type="button" class="wf-button" @onclick="CloseAsync">@Text["editor.close"]</button>
+            <button type="button" class="wf-button" @onclick="CloseAsync">@Text["Editor.Close"]</button>
             @if (file.CanSave)
             {
                 <button type="button" class="wf-button wf-button-primary" disabled="@(!IsDirty || isSaving)" @onclick="SaveAsync">
-                    <Icon Name="save" /> @(isSaving ? Text["editor.saving"] : Text["editor.save"])
+                    <Icon Name="save" /> @(isSaving ? Text["Editor.Saving"] : Text["Editor.Save"])
                 </button>
             }
         </div>
@@ -146,7 +146,7 @@
 
         file = file with { Content = content, ModifiedAt = result.Value.ModifiedAt, SizeBytes = result.Value.SizeBytes };
         openedModifiedAt = result.Value.ModifiedAt;
-        Toasts.Success(Text.Format("toast.saved", file.Name));
+        Toasts.Success(Text.Format("Toast.Saved", file.Name));
 
         await OnEdited.InvokeAsync(new TextEdit(rootId, file.Path, previous, content));
         await OnSaved.InvokeAsync(result.Value);

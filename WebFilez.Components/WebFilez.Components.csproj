@@ -19,6 +19,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Localize.Core" />
 		<PackageReference Include="Heroicsoft.NetForge.WebAssets">
 			<IncludeAssets>build</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>

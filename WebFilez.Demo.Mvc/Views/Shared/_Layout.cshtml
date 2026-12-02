@@ -3,7 +3,7 @@
     string NavClass(bool active) => active ? "active" : "";
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,6 +26,23 @@
             <a href="~/picker" class="@NavClass(path.StartsWith("/picker", StringComparison.OrdinalIgnoreCase))">Picker</a>
             <a href="~/editors" class="@NavClass(path.StartsWith("/editors", StringComparison.OrdinalIgnoreCase))">Rich Text Editor</a>
             <a href="~/logvue" target="_blank">Logs</a>
+            <label>
+                <span class="demo-visually-hidden">Language</span>
+                <select class="demo-culture" onchange="location.href = '/culture/' + encodeURIComponent(this.value) + '?returnUrl=' + encodeURIComponent(location.pathname + location.search)">
+                    @foreach (string culture in DemoCultures.All)
+                    {
+                        var info = System.Globalization.CultureInfo.GetCultureInfo(culture);
+                        if (string.Equals(info.Name, System.Globalization.CultureInfo.CurrentUICulture.Name, StringComparison.OrdinalIgnoreCase))
+                        {
+                            <option value="@culture" selected>@info.NativeName</option>
+                        }
+                        else
+                        {
+                            <option value="@culture">@info.NativeName</option>
+                        }
+                    }
+                </select>
+            </label>
         </nav>
     </header>
     <main class="demo-main">

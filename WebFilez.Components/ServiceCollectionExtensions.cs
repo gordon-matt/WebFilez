@@ -1,3 +1,4 @@
+using Localize;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using WebFilez.Components.Http;
@@ -66,8 +67,11 @@ public static class ComponentsServiceCollectionExtensions
 
             var options = new WebFilezLocalizationOptions();
             configure?.Invoke(options);
+            var catalog = new WebFilezLocaleCatalog(options);
+            catalog.PublishOverlays();
             builder.Services.AddSingleton(options);
-            builder.Services.AddSingleton<IWebFilezLocalizer, WebFilezLocaleCatalog>();
+            builder.Services.AddSingleton<IWebFilezLocalizer>(catalog);
+            builder.Services.AddLocalize(isLibrary: true);
             return builder;
         }
     }

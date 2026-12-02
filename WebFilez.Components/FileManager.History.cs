@@ -79,7 +79,7 @@ public sealed partial class FileManager
             return;
         }
 
-        toasts.Success(Text["toast.undone"]);
+        toasts.Success(Text["Toast.Undone"]);
         await RefreshAfterChangeAsync();
     }
 
@@ -98,12 +98,12 @@ public sealed partial class FileManager
             return;
         }
 
-        toasts.Success(Text["toast.redone"]);
+        toasts.Success(Text["Toast.Redone"]);
         await RefreshAfterChangeAsync();
     }
 
     private void ShowHistoryFailure(HistoryOutcome outcome) =>
-        toasts.Error(outcome.Blocked ? Text["toast.historyBlocked"] : outcome.Error ?? Text["toast.historyBlocked"]);
+        toasts.Error(outcome.Blocked ? Text["Toast.HistoryBlocked"] : outcome.Error ?? Text["Toast.HistoryBlocked"]);
 
     private void RememberCreate(string itemRoot, FileSystemItemDto created, bool isDirectory)
     {

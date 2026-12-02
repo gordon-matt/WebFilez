@@ -305,7 +305,7 @@ else
 
     private static string RowId(int index) => index < 0 ? string.Empty : $"wf-row-{index}";
 
-    private string SelectItemLabel(FileSystemItemDto item) => Text.Format("listing.selectItem", item.Name);
+    private string SelectItemLabel(FileSystemItemDto item) => Text.Format("Listing.SelectItem", item.Name);
 
     private string ItemClass(ListingEntry entry)
     {

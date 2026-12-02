@@ -75,95 +75,95 @@ public sealed partial class FileManager
 
         if (single && item.IsDirectory)
         {
-            entries.Add(new(Text["menu.open"], "folder-open", () => NavigateAsync(entry.RootId, item.Path)));
+            entries.Add(new(Text["Menu.Open"], "folder-open", () => NavigateAsync(entry.RootId, item.Path)));
             entries.Add(FavoriteEntry(entry.RootId, item.Path, item.Name));
         }
         else if (single)
         {
             if (IsPicker && IsSelectable(item))
             {
-                entries.Add(new(SelectLabel, "check-circle", ConfirmSelectionAsync));
+                entries.Add(new(SelectText, "check-circle", ConfirmSelectionAsync));
             }
 
             if (!IsPicker && CanOn(item, FilePermission.Modify))
             {
                 foreach (var editor in await EditorsForAsync(item))
                 {
-                    entries.Add(new(Text.Format("menu.editWith", editor.Name), "pencil", () => OpenExternalEditorAsync(entry.RootId, item, editor)));
+                    entries.Add(new(Text.Format("Menu.EditWith", editor.Name), "pencil", () => OpenExternalEditorAsync(entry.RootId, item, editor)));
                 }
             }
 
             if (FileKinds.CanPreview(item.Kind) && CanOn(item, FilePermission.Read))
             {
-                entries.Add(new(Text["menu.preview"], "eye", () => { previewItem = item; previewRoot = entry.RootId; return Task.CompletedTask; }));
+                entries.Add(new(Text["Menu.Preview"], "eye", () => { previewItem = item; previewRoot = entry.RootId; return Task.CompletedTask; }));
             }
 
             if (FileKinds.IsEditable(item.Kind) && CanOn(item, FilePermission.Read))
             {
-                entries.Add(new(CanOn(item, FilePermission.Modify) ? Text["menu.edit"] : Text["menu.viewSource"], "file-code", () => EditAsync(item, entry.RootId)));
+                entries.Add(new(CanOn(item, FilePermission.Modify) ? Text["Menu.Edit"] : Text["Menu.ViewSource"], "file-code", () => EditAsync(item, entry.RootId)));
             }
         }
 
         if (CanOnSelection(FilePermission.Download))
         {
-            entries.Add(new(single && !item.IsDirectory ? Text["menu.download"] : Text["menu.downloadZip"], "download", DownloadSelectionAsync));
+            entries.Add(new(single && !item.IsDirectory ? Text["Menu.Download"] : Text["Menu.DownloadZip"], "download", DownloadSelectionAsync));
         }
 
         if (single && item.PublicUrl is not null)
         {
-            entries.Add(new(Text["menu.copyUrl"], "link", () => CopyUrlAsync(item)));
+            entries.Add(new(Text["Menu.CopyUrl"], "link", () => CopyUrlAsync(item)));
         }
 
         entries.Add(MenuEntry.Separator);
 
         if (CanOnSelection(FilePermission.Read) && Can(FilePermission.Create))
         {
-            entries.Add(new(Text["menu.copy"], "copy", () => { SetClipboard(isCut: false); return Task.CompletedTask; }, Shortcut: "Ctrl+C"));
+            entries.Add(new(Text["Menu.Copy"], "copy", () => { SetClipboard(isCut: false); return Task.CompletedTask; }, Shortcut: "Ctrl+C"));
         }
 
         if (CanOnSelection(FilePermission.Move | FilePermission.Delete))
         {
-            entries.Add(new(Text["menu.cut"], "scissors", () => { SetClipboard(isCut: true); return Task.CompletedTask; }, Shortcut: "Ctrl+X"));
+            entries.Add(new(Text["Menu.Cut"], "scissors", () => { SetClipboard(isCut: true); return Task.CompletedTask; }, Shortcut: "Ctrl+X"));
         }
 
         if (clipboard is not null && item.IsDirectory && single && CanOn(item, FilePermission.Create))
         {
-            entries.Add(new(Text["menu.pasteInto"], "clipboard", () => PasteAsync(item.Path, entry.RootId)));
+            entries.Add(new(Text["Menu.PasteInto"], "clipboard", () => PasteAsync(item.Path, entry.RootId)));
         }
 
         if (CanOnSelection(FilePermission.Read) && Can(FilePermission.Create))
         {
-            entries.Add(new(Text["menu.duplicate"], "copy", DuplicateAsync));
+            entries.Add(new(Text["Menu.Duplicate"], "copy", DuplicateAsync));
         }
 
         if (single && CanOn(item, FilePermission.Rename))
         {
-            entries.Add(new(Text["menu.rename"], "pencil", RenameAsync, Shortcut: "F2"));
+            entries.Add(new(Text["Menu.Rename"], "pencil", RenameAsync, Shortcut: "F2"));
         }
 
         entries.Add(MenuEntry.Separator);
 
         if (CanOnSelection(FilePermission.Read) && Can(FilePermission.Create | FilePermission.Compress))
         {
-            entries.Add(new(Text["menu.compress"], "package", CompressAsync));
+            entries.Add(new(Text["Menu.Compress"], "package", CompressAsync));
         }
 
         if (single && item.Kind == FileKind.Archive && CanOn(item, FilePermission.Read) && Can(FilePermission.Create | FilePermission.Extract))
         {
-            entries.Add(new(Text["menu.extract"], "extract", () => ExtractAsync(entry)));
+            entries.Add(new(Text["Menu.Extract"], "extract", () => ExtractAsync(entry)));
         }
 
-        entries.Add(new(Text["menu.details"], "info", ShowDetailsAsync));
+        entries.Add(new(Text["Menu.Details"], "info", ShowDetailsAsync));
 
         if (SelectionMode != Constants.SelectionModes.Single)
         {
-            entries.Add(new(Text["menu.selectInvert"], "invert", InvertSelectionAsync, Shortcut: "Ctrl+Shift+I"));
+            entries.Add(new(Text["Menu.SelectInvert"], "invert", InvertSelectionAsync, Shortcut: "Ctrl+Shift+I"));
         }
 
         if (CanOnSelection(FilePermission.Delete))
         {
             entries.Add(MenuEntry.Separator);
-            entries.Add(new(Text["menu.delete"], "trash", DeleteAsync, IsDanger: true, Shortcut: "Del"));
+            entries.Add(new(Text["Menu.Delete"], "trash", DeleteAsync, IsDanger: true, Shortcut: "Del"));
         }
 
         return entries;
@@ -175,24 +175,24 @@ public sealed partial class FileManager
 
         if (Can(FilePermission.Create))
         {
-            entries.Add(new(Text["menu.newFolder"], "folder-plus", CreateFolderAsync));
-            entries.Add(new(Text["menu.newTextFile"], "file-plus", CreateTextFileAsync));
-            entries.Add(new(Text["menu.uploadFiles"], "upload", () => PickFilesAsync(false)));
-            entries.Add(new(Text["menu.uploadFolder"], "folder-up", () => PickFilesAsync(true)));
+            entries.Add(new(Text["Menu.NewFolder"], "folder-plus", CreateFolderAsync));
+            entries.Add(new(Text["Menu.NewTextFile"], "file-plus", CreateTextFileAsync));
+            entries.Add(new(Text["Menu.UploadFiles"], "upload", () => PickFilesAsync(false)));
+            entries.Add(new(Text["Menu.UploadFolder"], "folder-up", () => PickFilesAsync(true)));
         }
 
         if (clipboard is not null && Can(FilePermission.Create))
         {
             entries.Add(MenuEntry.Separator);
-            entries.Add(new(Text.Format("menu.paste", Text.Plural("count.items", clipboard.Paths.Count)), "clipboard", () => PasteAsync(), Shortcut: "Ctrl+V"));
+            entries.Add(new(Text.Format("Menu.Paste", Text.Plural("Count.Items", clipboard.Paths.Count)), "clipboard", () => PasteAsync(), Shortcut: "Ctrl+V"));
         }
 
         entries.Add(MenuEntry.Separator);
 
         if (SelectionMode != Constants.SelectionModes.Single)
         {
-            entries.Add(new(Text["menu.selectAll"], "check-circle", () => SelectAllAsync(true), Shortcut: "Ctrl+A"));
-            entries.Add(new(Text["menu.selectInvert"], "invert", InvertSelectionAsync, Shortcut: "Ctrl+Shift+I"));
+            entries.Add(new(Text["Menu.SelectAll"], "check-circle", () => SelectAllAsync(true), Shortcut: "Ctrl+A"));
+            entries.Add(new(Text["Menu.SelectInvert"], "invert", InvertSelectionAsync, Shortcut: "Ctrl+Shift+I"));
         }
 
         if (rootId is not null)
@@ -200,16 +200,16 @@ public sealed partial class FileManager
             entries.Add(FavoriteEntry(rootId, CurrentPath, PlaceName(rootId, CurrentPath)));
         }
 
-        entries.Add(new(Text["menu.refresh"], "refresh", RefreshAfterChangeAsync));
-        entries.Add(new(Text["menu.folderDetails"], "info", ShowDetailsAsync));
+        entries.Add(new(Text["Menu.Refresh"], "refresh", RefreshAfterChangeAsync));
+        entries.Add(new(Text["Menu.FolderDetails"], "info", ShowDetailsAsync));
 
         return entries;
     }
 
     private MenuEntry FavoriteEntry(string itemRoot, string path, string name) =>
         IsFavorite(itemRoot, path)
-            ? new(Text["menu.removeFavorite"], "star", () => ToggleFavoriteAsync(itemRoot, path, name))
-            : new(Text["menu.addFavorite"], "star", () => ToggleFavoriteAsync(itemRoot, path, name));
+            ? new(Text["Menu.RemoveFavorite"], "star", () => ToggleFavoriteAsync(itemRoot, path, name))
+            : new(Text["Menu.AddFavorite"], "star", () => ToggleFavoriteAsync(itemRoot, path, name));
 
     private async Task OnContextActionAsync(MenuEntry entry)
     {
@@ -233,7 +233,7 @@ public sealed partial class FileManager
             return;
         }
 
-        string? name = await prompt.ShowAsync(Text["prompt.newFolder.title"], Text["prompt.newFolder.label"], Text["prompt.newFolder.value"], Text["dialog.create"]);
+        string? name = await prompt.ShowAsync(Text["Prompt.NewFolder.Title"], Text["Prompt.NewFolder.Label"], Text["Prompt.NewFolder.Value"], Text["Dialog.Create"]);
         if (name is null)
         {
             return;
@@ -246,7 +246,7 @@ public sealed partial class FileManager
             return;
         }
 
-        toasts.Success(Text.Format("toast.created", result.Value.Name));
+        toasts.Success(Text.Format("Toast.Created", result.Value.Name));
         RememberCreate(rootId, result.Value, isDirectory: true);
         await RefreshAfterChangeAsync();
         selection.Clear();
@@ -262,7 +262,7 @@ public sealed partial class FileManager
             return;
         }
 
-        string? name = await prompt.ShowAsync(Text["prompt.newFile.title"], Text["prompt.newFile.label"], "untitled.txt", Text["dialog.create"], selectStemOnly: true);
+        string? name = await prompt.ShowAsync(Text["Prompt.NewFile.Title"], Text["Prompt.NewFile.Label"], "untitled.txt", Text["Dialog.Create"], selectStemOnly: true);
         if (name is null)
         {
             return;
@@ -324,11 +324,11 @@ public sealed partial class FileManager
         string absolute = new Uri(new Uri(Navigation.BaseUri), urls.Public(item.PublicUrl)).ToString();
         if (await interop.CopyTextAsync(absolute))
         {
-            toasts.Success(Text["toast.copiedUrl"]);
+            toasts.Success(Text["Toast.CopiedUrl"]);
         }
         else
         {
-            toasts.Error(Text["toast.copyDenied"]);
+            toasts.Error(Text["Toast.CopyDenied"]);
         }
     }
 
@@ -343,7 +343,7 @@ public sealed partial class FileManager
         }
 
         clipboard = new Clipboard(ActionRootId, [.. rows.Select(row => row.Item.Path)], isCut);
-        toasts.Info(Text.Plural("toast.ready", rows.Count));
+        toasts.Info(Text.Plural("Toast.Ready", rows.Count));
     }
 
     private async Task PasteAsync(string? destination = null, string? destinationRoot = null)
@@ -447,7 +447,7 @@ public sealed partial class FileManager
         bool isCopy = args.CtrlKey || args.MetaKey || !sameRoot;
         if (!isCopy && !dragCanMove)
         {
-            toasts.Error(Text["toast.noMove"]);
+            toasts.Error(Text["Toast.NoMove"]);
             return;
         }
 
@@ -466,7 +466,7 @@ public sealed partial class FileManager
             return;
         }
 
-        string? name = await prompt.ShowAsync(Text["prompt.rename.title"], Text["prompt.rename.label"], item.Name, Text["dialog.rename"], selectStemOnly: !item.IsDirectory);
+        string? name = await prompt.ShowAsync(Text["Prompt.Rename.Title"], Text["Prompt.Rename.Label"], item.Name, Text["Dialog.Rename"], selectStemOnly: !item.IsDirectory);
         if (name is null || name == item.Name)
         {
             return;
@@ -479,7 +479,7 @@ public sealed partial class FileManager
             return;
         }
 
-        toasts.Success(Text.Format("toast.renamed", result.Value.Name));
+        toasts.Success(Text.Format("Toast.Renamed", result.Value.Name));
         RememberRename(itemRoot, item, result.Value);
         await RefreshAfterChangeAsync();
         selection.Clear();
@@ -496,11 +496,11 @@ public sealed partial class FileManager
             return;
         }
 
-        string what = items is [var only] ? $"\"{only.Name}\"" : Text.Plural("count.items", items.Count);
+        string what = items is [var only] ? $"\"{only.Name}\"" : Text.Plural("Count.Items", items.Count);
         bool confirmed = await confirm.ShowAsync(
-            Text.Format("confirm.delete.title", what),
-            items.Any(i => i.IsDirectory) ? Text["confirm.delete.folder"] : Text["confirm.delete.file"],
-            Text["dialog.delete"],
+            Text.Format("Confirm.Delete.Title", what),
+            items.Any(i => i.IsDirectory) ? Text["Confirm.Delete.Folder"] : Text["Confirm.Delete.File"],
+            Text["Dialog.Delete"],
             isDestructive: true);
 
         if (!confirmed)
@@ -543,7 +543,7 @@ public sealed partial class FileManager
             ? $"{(only.IsDirectory ? only.Name : System.IO.Path.GetFileNameWithoutExtension(only.Name))}.zip"
             : $"{(listing?.Path == Constants.RootPath ? listing.RootName : VirtualPath.GetName(destination))}.zip";
 
-        string? name = await prompt.ShowAsync(Text["prompt.compress.title"], Text["prompt.compress.label"], suggested, Text["dialog.create"], selectStemOnly: true);
+        string? name = await prompt.ShowAsync(Text["Prompt.Compress.Title"], Text["Prompt.Compress.Label"], suggested, Text["Dialog.Create"], selectStemOnly: true);
         if (name is null)
         {
             return;
@@ -560,7 +560,7 @@ public sealed partial class FileManager
             return;
         }
 
-        toasts.Success(Text.Format("toast.archiveCreated", result.Value.Name));
+        toasts.Success(Text.Format("Toast.ArchiveCreated", result.Value.Name));
         await RefreshAfterChangeAsync();
         selection.Clear();
         string archiveKey = SelectionKey(itemRoot, result.Value.Path);
@@ -573,8 +573,8 @@ public sealed partial class FileManager
         var result = await Service.ExtractAsync(new ExtractRequest(entry.RootId, entry.Item.Path));
 
         if (result.Status == ResultStatus.Conflict && confirm is not null
-            && await confirm.ShowAsync(Text["confirm.replace.title"], result.GetDisplayMessage(), Text["dialog.replace"], isDestructive: true,
-                detail: Text["confirm.replace.extract"]))
+            && await confirm.ShowAsync(Text["Confirm.Replace.Title"], result.GetDisplayMessage(), Text["Dialog.Replace"], isDestructive: true,
+                detail: Text["Confirm.Replace.Extract"]))
         {
             result = await Service.ExtractAsync(new ExtractRequest(entry.RootId, entry.Item.Path, Overwrite: true));
         }
@@ -608,18 +608,24 @@ public sealed partial class FileManager
         }
     }
 
+    private static string BulkKey(string verb, string? suffix = null)
+    {
+        string name = char.ToUpperInvariant(verb[0]) + verb[1..];
+        return suffix is null ? $"Toast.{name}" : $"Toast.{name}.{suffix}";
+    }
+
     private void ShowBulk(BulkOperationResultDto result, string verb)
     {
         if (result.FailedCount == 0)
         {
-            toasts.Success(Text.Plural($"toast.{verb}", result.SucceededCount));
+            toasts.Success(Text.Plural(BulkKey(verb), result.SucceededCount));
             return;
         }
 
         var first = result.Results.First(operation => !operation.Succeeded);
         string reason = $"{VirtualPath.GetName(VirtualPath.Normalize(first.Path))}: {first.Error}";
         toasts.Error(result.SucceededCount == 0
-            ? Text.Format($"toast.{verb}.none", reason)
-            : Text.Format($"toast.{verb}.partial", result.SucceededCount, result.FailedCount, reason));
+            ? Text.Format(BulkKey(verb, "None"), reason)
+            : Text.Format(BulkKey(verb, "Partial"), result.SucceededCount, result.FailedCount, reason));
     }
 }

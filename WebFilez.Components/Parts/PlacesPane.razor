@@ -2,29 +2,29 @@
 
 <div class="wf-places">
     <button type="button" class="wf-places-toggle" aria-expanded="@(Expanded ? "true" : "false")"
-            aria-label="@(Expanded ? Text.Format("tree.collapse", Text["places.label"]) : Text.Format("tree.expand", Text["places.label"]))"
+            aria-label="@(Expanded ? Text.Format("Tree.Collapse", Text["Places.Label"]) : Text.Format("Tree.Expand", Text["Places.Label"]))"
             @onclick="ToggleAsync">
         <Icon Name="@(Expanded ? "chevron-down" : "chevron-up")" />
-        <span>@Text["places.label"]</span>
+        <span>@Text["Places.Label"]</span>
     </button>
     @if (Expanded)
     {
-    <div class="wf-places-tabs" role="tablist" aria-label="@Text["places.label"]">
+    <div class="wf-places-tabs" role="tablist" aria-label="@Text["Places.Label"]">
         <button type="button" role="tab" class="@(showingFavorites ? "wf-active" : null)"
                 aria-selected="@(showingFavorites ? "true" : "false")" @onclick="() => showingFavorites = true">
             <Icon Name="star" />
-            <span>@Text["places.favorites"]</span>
+            <span>@Text["Places.Favorites"]</span>
         </button>
         <button type="button" role="tab" class="@(showingFavorites ? null : "wf-active")"
                 aria-selected="@(!showingFavorites ? "true" : "false")" @onclick="() => showingFavorites = false">
             <Icon Name="clock" />
-            <span>@Text["places.recent"]</span>
+            <span>@Text["Places.Recent"]</span>
         </button>
     </div>
 
     @if ((showingFavorites ? Favorites : Recent).Count == 0)
     {
-        <p class="wf-places-empty">@Text[showingFavorites ? "places.favoritesEmpty" : "places.recentEmpty"]</p>
+        <p class="wf-places-empty">@Text[showingFavorites ? "Places.FavoritesEmpty" : "Places.RecentEmpty"]</p>
     }
     else
     {
@@ -44,8 +44,8 @@
                     </button>
                     @if (showingFavorites)
                     {
-                        <button type="button" class="wf-tree-toggle" title="@Text["menu.removeFavorite"]"
-                                aria-label="@Text["menu.removeFavorite"]"
+                        <button type="button" class="wf-tree-toggle" title="@Text["Menu.RemoveFavorite"]"
+                                aria-label="@Text["Menu.RemoveFavorite"]"
                                 @onclick="() => OnRemoveFavorite.InvokeAsync(place)">
                             <Icon Name="x" />
                         </button>
