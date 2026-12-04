@@ -6,7 +6,7 @@ using WebFilez.Plugins.Video.Ffmpeg;
 namespace WebFilez.Plugins.Video;
 
 /// <summary>
-/// Points Xabe at ffmpeg before the app accepts requests. Failure leaves video thumbnails off.
+/// Points FFMpegCore at ffmpeg before the app accepts requests. Failure leaves video thumbnails off.
 /// </summary>
 internal sealed class VideoThumbnailStartup(
     IOptions<VideoThumbnailOptions> options,

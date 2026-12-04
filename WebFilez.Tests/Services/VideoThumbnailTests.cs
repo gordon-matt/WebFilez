@@ -29,7 +29,7 @@ public class VideoThumbnailTests : ServiceTest
             @"C:\temp\frame.jpg",
             TimeSpan.FromSeconds(12.5));
 
-        int seek = arguments.IndexOf("-ss 12.5", StringComparison.Ordinal);
+        int seek = arguments.IndexOf("-ss 00:00:12.500", StringComparison.Ordinal);
         int input = arguments.IndexOf("-i \"C:\\clips\\my file.mp4\"", StringComparison.Ordinal);
 
         Assert.True(seek >= 0);

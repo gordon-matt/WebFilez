@@ -1,10 +1,11 @@
+using FFMpegCore;
+using FFMpegCore.Extensions.Downloader;
+using FFMpegCore.Extensions.Downloader.Enums;
 using Microsoft.Extensions.Logging;
-using Xabe.FFmpeg;
-using Xabe.FFmpeg.Downloader;
 
 namespace WebFilez.Plugins.Video.Ffmpeg;
 
-/// <summary>Where ffmpeg and ffprobe were found. Xabe runs only when both binaries are in one directory.</summary>
+/// <summary>Where ffmpeg and ffprobe were found. FFMpegCore is pointed at <see cref="FfmpegLocation.Directory"/>.</summary>
 internal sealed record FfmpegLocation(string Directory, string FfmpegPath, string FfprobePath);
 
 /// <summary>How to find or download ffmpeg. The host fills in the directory it wants to use.</summary>
@@ -13,7 +14,7 @@ internal sealed class FfmpegBootstrapOptions
     /// <summary>A file path or a directory. A file path uses its parent directory.</summary>
     public string? ConfiguredPath { get; init; }
 
-    /// <summary>Where an official build is stored when <see cref="DownloadIfMissing"/> is set.</summary>
+    /// <summary>Where a prebuilt ffmpeg is stored when <see cref="DownloadIfMissing"/> is set.</summary>
     public string? DownloadDirectory { get; init; }
 
     /// <summary>Look in Program Files, the user profile, and the usual Linux bin directories.</summary>
@@ -29,8 +30,8 @@ internal sealed class FfmpegBootstrapOptions
     public bool PreferLinuxSystemDirectory { get; init; }
 
     /// <summary>
-    /// Download the official build when nothing local is complete. That build is GPL-licensed,
-    /// so the host opts in.
+    /// Download a prebuilt ffmpeg when nothing local is complete. Those binaries come from ffbinaries
+    /// and are GPL-licensed, so the host opts in.
     /// </summary>
     public bool DownloadIfMissing { get; init; }
 
@@ -39,14 +40,14 @@ internal sealed class FfmpegBootstrapOptions
 }
 
 /// <summary>
-/// Finds ffmpeg and ffprobe, downloading an official build only when the host asked for that.
+/// Finds ffmpeg and ffprobe, downloading a prebuilt copy only when the host asked for that.
 /// A missing or failed download leaves <see cref="IsAvailable"/> false and does not throw.
 /// </summary>
 internal static class FfmpegBootstrap
 {
     private static volatile bool isAvailable;
 
-    /// <summary>True after <see cref="EnsureAsync"/> has pointed Xabe at a usable directory.</summary>
+    /// <summary>True after <see cref="EnsureAsync"/> has pointed FFMpegCore at a usable directory.</summary>
     public static bool IsAvailable => isAvailable;
 
     public static async Task<FfmpegLocation?> EnsureAsync(
@@ -83,9 +84,12 @@ internal static class FfmpegBootstrap
                 return resolved;
             }
 
-            logger?.LogInformation("Downloading FFmpeg (official build) to {Path}", downloadDir);
-            await FFmpegDownloader.GetLatestVersion(FFmpegVersion.Official, downloadDir, progress: null)
-                .WaitAsync(cancellationToken);
+            logger?.LogInformation("Downloading FFmpeg to {Path}", downloadDir);
+            await FFMpegDownloader.DownloadBinariesAsync(
+                FFMpegVersions.LatestAvailable,
+                FFMpegBinaries.FFMpeg | FFMpegBinaries.FFProbe,
+                new FFOptions { BinaryFolder = downloadDir },
+                cancellationToken: cancellationToken);
 
             resolved = Probe(downloadDir, options.RequireFfprobe);
             if (resolved is null)
@@ -107,7 +111,7 @@ internal static class FfmpegBootstrap
         }
     }
 
-    /// <summary>Looks on disk only. Does not download and does not change Xabe's path.</summary>
+    /// <summary>Looks on disk only. Does not download and does not change the configured binary folder.</summary>
     public static FfmpegLocation? Resolve(FfmpegBootstrapOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -132,7 +136,7 @@ internal static class FfmpegBootstrap
     public static void Use(FfmpegLocation location)
     {
         ArgumentNullException.ThrowIfNull(location);
-        FFmpeg.SetExecutablesPath(location.Directory);
+        GlobalFFOptions.Configure(options => options.BinaryFolder = location.Directory);
         isAvailable = true;
     }
 

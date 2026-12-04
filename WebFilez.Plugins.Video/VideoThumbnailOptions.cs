@@ -6,14 +6,14 @@ namespace WebFilez.Plugins.Video;
 public sealed class VideoThumbnailOptions
 {
     /// <summary>
-    /// Where an official build is stored when <see cref="DownloadIfMissing"/> is set.
+    /// Where a prebuilt ffmpeg is stored when <see cref="DownloadIfMissing"/> is set.
     /// Empty uses an <c>ffmpeg</c> folder under the content root.
     /// </summary>
     public string? DownloadDirectory { get; set; }
 
     /// <summary>
-    /// Download the official Ffmpeg build when nothing local is complete. That build is GPL-licensed,
-    /// so this stays off until the host opts in.
+    /// Download a prebuilt ffmpeg when nothing local is complete. Those binaries come from ffbinaries
+    /// and are GPL-licensed, so this stays off until the host opts in.
     /// </summary>
     public bool DownloadIfMissing { get; set; }
 

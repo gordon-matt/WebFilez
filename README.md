@@ -398,7 +398,7 @@ builder.Services
     .AddVideo(video => video.DownloadIfMissing = true);
 ```
 
-ffmpeg and ffprobe are searched on the machine (PATH, Program Files, Homebrew, `/usr/bin`). `DownloadIfMissing` fetches the official build into an `ffmpeg` folder under the content root. That build is GPL-licensed, so the download stays off until you set the flag. If ffmpeg cannot be found or the download fails, the app still starts and those videos keep their normal icon. A file stored in a cloud root is copied to a temporary file first, because ffmpeg reads a local path.
+ffmpeg and ffprobe are searched on the machine (PATH, Program Files, Homebrew, `/usr/bin`). `DownloadIfMissing` fetches a prebuilt ffmpeg into an `ffmpeg` folder under the content root. Those binaries come from ffbinaries and are GPL-licensed, so the download stays off until you set the flag. If ffmpeg cannot be found or the download fails, the app still starts and those videos keep their normal icon. A file stored in a cloud root is copied to a temporary file first, because ffmpeg reads a local path.
 
 ## Layout
 

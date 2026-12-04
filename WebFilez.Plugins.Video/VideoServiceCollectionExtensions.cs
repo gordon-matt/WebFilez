@@ -19,8 +19,8 @@ public static class VideoServiceCollectionExtensions
         /// </summary>
         /// <remarks>
         /// ffmpeg is located on the machine. Nothing is downloaded unless
-        /// <see cref="VideoThumbnailOptions.DownloadIfMissing"/> is set, because the official
-        /// build is GPL-licensed. A missing ffmpeg does not throw and does not stop the host;
+        /// <see cref="VideoThumbnailOptions.DownloadIfMissing"/> is set, because the downloaded
+        /// binaries are GPL-licensed. A missing ffmpeg does not throw and does not stop the host;
         /// video files keep their normal icon.
         /// </remarks>
         /// <param name="configure">Where ffmpeg lives and whether it may be downloaded. <see langword="null"/> uses the defaults.</param>

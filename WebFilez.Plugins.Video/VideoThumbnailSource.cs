@@ -1,10 +1,9 @@
-using System.Globalization;
+using FFMpegCore;
 using Microsoft.Extensions.Logging;
 using WebFilez.Plugins.Video.Ffmpeg;
 using WebFilez.Services.FileSystem;
 using WebFilez.Services.Images;
 using WebFilez.Services.Storage;
-using Xabe.FFmpeg;
 
 namespace WebFilez.Plugins.Video;
 
@@ -122,13 +121,9 @@ internal sealed class VideoThumbnailSource(ILogger<VideoThumbnailSource> logger)
 
     private static async Task<TimeSpan> GetMidpointAsync(string videoPath, CancellationToken cancellationToken)
     {
-        var media = await FFmpeg.GetMediaInfo(videoPath, cancellationToken);
+        // Duration is the longest of the container and its streams, so a missing container duration still yields a midpoint.
+        var media = await FFProbe.AnalyseAsync(videoPath, cancellationToken: cancellationToken);
         var duration = media.Duration;
-        if (duration <= TimeSpan.Zero)
-        {
-            duration = media.VideoStreams.FirstOrDefault()?.Duration ?? TimeSpan.Zero;
-        }
-
         return duration > TimeSpan.Zero
             ? TimeSpan.FromTicks(duration.Ticks / 2)
             : TimeSpan.Zero;
@@ -144,7 +139,10 @@ internal sealed class VideoThumbnailSource(ILogger<VideoThumbnailSource> logger)
         timeout.CancelAfter(CaptureTimeout);
         try
         {
-            await FFmpeg.Conversions.New().Start(BuildCaptureArguments(videoPath, outputPath, at), timeout.Token);
+            // Kill ffmpeg as soon as the capture is cancelled. The library otherwise waits five seconds.
+            await BuildCapture(videoPath, outputPath, at)
+                .CancellableThrough(timeout.Token, TimeSpan.Zero)
+                .ProcessAsynchronously();
             return File.Exists(outputPath) && new FileInfo(outputPath).Length > 0;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -158,27 +156,27 @@ internal sealed class VideoThumbnailSource(ILogger<VideoThumbnailSource> logger)
     }
 
     /// <summary>
-    /// -ss before -i stops at the nearest keyframe. The scale filter caps the frame at
-    /// <see cref="CaptureSize"/>. Snapshot() would probe the file again and leave a full-size image.
-    /// The protocol whitelist stops a crafted file from making ffmpeg open another target.
+    /// Seeking on the input stops at the nearest keyframe, so ffmpeg does not decode up to the exact time.
+    /// The scale filter caps the frame at <see cref="CaptureSize"/> and keeps it inside that box.
+    /// <c>protocol_whitelist</c> keeps ffmpeg on local files.
     /// </summary>
-    internal static string BuildCaptureArguments(string videoPath, string outputPath, TimeSpan at)
-    {
-        string seek = at.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture);
-        return string.Join(' ',
-            "-nostdin",
-            "-protocol_whitelist", "file",
-            "-ss", seek,
-            "-i", Quote(videoPath),
-            "-an",
-            "-frames:v", "1",
-            "-vf", $"scale={CaptureSize}:{CaptureSize}:force_original_aspect_ratio=decrease",
-            "-q:v", "5",
-            "-y",
-            Quote(outputPath));
-    }
+    internal static string BuildCaptureArguments(string videoPath, string outputPath, TimeSpan at) =>
+        BuildCapture(videoPath, outputPath, at).Arguments;
 
-    private static string Quote(string path) => "\"" + path.Replace("\"", "\\\"") + "\"";
+    private static FFMpegArgumentProcessor BuildCapture(string videoPath, string outputPath, TimeSpan at)
+    {
+        string scale = $"{CaptureSize}:{CaptureSize}:force_original_aspect_ratio=decrease";
+        return FFMpegArguments
+            .FromFileInput(videoPath, options => options
+                .WithCustomArgument("-nostdin")
+                .WithCustomArgument("-protocol_whitelist file")
+                .WithStartTime(at))
+            .OutputToFile(outputPath, options => options
+                .DisableAudio()
+                .WithFrameCount(1)
+                .WithVideoFilters(filters => filters.WithCustomFilter("scale", scale))
+                .WithVideoQualityScale(5));
+    }
 
     private static void TryDelete(string path)
     {
