@@ -94,7 +94,7 @@ public sealed class AzureBlobStorageProvider : IStorageProvider
             return DirectoryEntry(Path.GetFileName(location.NativePath.TrimEnd('/')), properties.Value.LastModified.UtcDateTime);
         }
 
-        await foreach (var _ in container.GetBlobsAsync(prefix: markerName, cancellationToken: cancellationToken))
+        await foreach (var _ in container.GetBlobsAsync(new GetBlobsOptions { Prefix = markerName }, cancellationToken))
         {
             return DirectoryEntry(Path.GetFileName(location.NativePath.TrimEnd('/')), DateTime.UtcNow);
         }
@@ -111,7 +111,9 @@ public sealed class AzureBlobStorageProvider : IStorageProvider
         string prefix = AzureBlobPaths.ListingPrefix(directory.NativePath);
         var seen = new HashSet<string>(StringComparer.Ordinal);
 
-        await foreach (var item in container.GetBlobsByHierarchyAsync(delimiter: "/", prefix: prefix, cancellationToken: cancellationToken))
+        await foreach (var item in container.GetBlobsByHierarchyAsync(
+            new GetBlobsByHierarchyOptions { Delimiter = "/", Prefix = prefix },
+            cancellationToken))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -247,7 +249,7 @@ public sealed class AzureBlobStorageProvider : IStorageProvider
 
         try
         {
-            await foreach (var blob in container.GetBlobsAsync(prefix: prefix, cancellationToken: cancellationToken))
+            await foreach (var blob in container.GetBlobsAsync(new GetBlobsOptions { Prefix = prefix }, cancellationToken))
             {
                 await container.DeleteBlobIfExistsAsync(blob.Name, cancellationToken: cancellationToken);
             }
@@ -292,7 +294,7 @@ public sealed class AzureBlobStorageProvider : IStorageProvider
         string toPrefix = AzureBlobPaths.ListingPrefix(destination.NativePath);
         var copied = new List<string>();
 
-        await foreach (var blob in sourceContainer.GetBlobsAsync(prefix: fromPrefix, cancellationToken: cancellationToken))
+        await foreach (var blob in sourceContainer.GetBlobsAsync(new GetBlobsOptions { Prefix = fromPrefix }, cancellationToken))
         {
             string targetName = toPrefix + blob.Name[fromPrefix.Length..];
             await CopyBlobAsync(sourceContainer, blob.Name, destinationContainer, targetName, overwrite, cancellationToken);
@@ -352,7 +354,7 @@ public sealed class AzureBlobStorageProvider : IStorageProvider
         }
 
         string prefix = AzureBlobPaths.ListingPrefix(nativePath);
-        await foreach (var _ in container.GetBlobsAsync(prefix: prefix, cancellationToken: cancellationToken))
+        await foreach (var _ in container.GetBlobsAsync(new GetBlobsOptions { Prefix = prefix }, cancellationToken))
         {
             return true;
         }
