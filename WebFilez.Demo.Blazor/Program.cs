@@ -69,7 +69,6 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseRequestLocalization();
 app.UseCors();
 
 // The "media" root's public URL. Files are added at run time, so MapStaticAssets can't serve them.
@@ -94,21 +93,25 @@ app.MapWebFilezApi().RequireCors(EmbedCorsPolicy);
 // app.MapLogVue().RequireAuthorization();
 app.MapLogVue();
 
+// After MapLogVue, so this choice wins over the dashboard's culture middleware.
+app.UseRequestLocalization();
+
 app.MapGet("/culture/{culture}", (string culture, string? returnUrl, HttpContext http) =>
 {
     if (DemoCultures.All.Contains(culture, StringComparer.OrdinalIgnoreCase))
     {
+        var cookieOptions = new CookieOptions
+        {
+            Path = "/",
+            IsEssential = true,
+            MaxAge = TimeSpan.FromDays(365),
+            SameSite = SameSiteMode.Lax,
+            Secure = http.Request.IsHttps,
+        };
         http.Response.Cookies.Append(
             CookieRequestCultureProvider.DefaultCookieName,
             CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture, culture)),
-            new CookieOptions
-            {
-                Path = "/",
-                IsEssential = true,
-                MaxAge = TimeSpan.FromDays(365),
-                SameSite = SameSiteMode.Lax,
-                Secure = http.Request.IsHttps,
-            });
+            cookieOptions);
     }
 
     return Results.LocalRedirect(LocalReturn(returnUrl));

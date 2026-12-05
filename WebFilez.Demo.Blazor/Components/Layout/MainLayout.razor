@@ -1,6 +1,5 @@
 @inherits LayoutComponentBase
 @using System.Globalization
-@inject NavigationManager Navigation
 
 <div class="demo-shell">
     <header class="demo-nav">
@@ -16,7 +15,7 @@
             <a href="logvue" target="_blank">Logs</a>
             <label class="demo-culture">
                 <span class="demo-visually-hidden">Language</span>
-                <select @onchange="SetCulture">
+                <select onchange="location.assign('/culture/' + encodeURIComponent(this.value) + '?returnUrl=' + encodeURIComponent(location.pathname + location.search))">
                     @foreach (string culture in DemoCultures.All)
                     {
                         var info = CultureInfo.GetCultureInfo(culture);
@@ -30,15 +29,6 @@
         @Body
     </main>
 </div>
-
-@code {
-    private void SetCulture(ChangeEventArgs change)
-    {
-        string culture = change.Value?.ToString() ?? "en";
-        string path = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
-        Navigation.NavigateTo($"/culture/{Uri.EscapeDataString(culture)}?returnUrl={Uri.EscapeDataString(path)}", forceLoad: true);
-    }
-}
 
 <div id="blazor-error-ui" data-nosnippet>
     Something went wrong. <a href="." class="reload">Reload</a>
